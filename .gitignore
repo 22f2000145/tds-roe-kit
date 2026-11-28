@@ -1,0 +1,5 @@
+# secrets: maze session tokens / tickets
+env.sh
+t_*
+.ticket_*
+__pycache__/

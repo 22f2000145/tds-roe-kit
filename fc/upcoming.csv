@@ -1,0 +1,71 @@
+date,day,slot,temp_c,rain_mm,attendance,event,item,price
+2026-11-30,Thu,lunch,26,0,1528,,momos,80
+2026-11-30,Thu,lunch,26,0,1528,,bubble_tea,120
+2026-11-30,Thu,lunch,26,0,1528,,pizza,90
+2026-11-30,Thu,lunch,26,0,1528,,popcorn,60
+2026-11-30,Thu,lunch,26,0,1528,,ice_cream,70
+2026-11-30,Thu,evening,26,0,1528,,momos,80
+2026-11-30,Thu,evening,26,0,1528,,bubble_tea,120
+2026-11-30,Thu,evening,26,0,1528,,pizza,90
+2026-11-30,Thu,evening,26,0,1528,,popcorn,60
+2026-11-30,Thu,evening,26,0,1528,,ice_cream,70
+2026-12-01,Fri,lunch,26,0,1552,Sports final,momos,80
+2026-12-01,Fri,lunch,26,0,1552,Sports final,bubble_tea,120
+2026-12-01,Fri,lunch,26,0,1552,Sports final,pizza,90
+2026-12-01,Fri,lunch,26,0,1552,Sports final,popcorn,60
+2026-12-01,Fri,lunch,26,0,1552,Sports final,ice_cream,70
+2026-12-01,Fri,evening,26,0,1552,Sports final,momos,80
+2026-12-01,Fri,evening,26,0,1552,Sports final,bubble_tea,120
+2026-12-01,Fri,evening,26,0,1552,Sports final,pizza,90
+2026-12-01,Fri,evening,26,0,1552,Sports final,popcorn,60
+2026-12-01,Fri,evening,26,0,1552,Sports final,ice_cream,70
+2026-12-02,Sat,lunch,27,0,1894,,momos,80
+2026-12-02,Sat,lunch,27,0,1894,,bubble_tea,120
+2026-12-02,Sat,lunch,27,0,1894,,pizza,90
+2026-12-02,Sat,lunch,27,0,1894,,popcorn,60
+2026-12-02,Sat,lunch,27,0,1894,,ice_cream,70
+2026-12-02,Sat,evening,27,0,1894,,momos,80
+2026-12-02,Sat,evening,27,0,1894,,bubble_tea,120
+2026-12-02,Sat,evening,27,0,1894,,pizza,90
+2026-12-02,Sat,evening,27,0,1894,,popcorn,60
+2026-12-02,Sat,evening,27,0,1894,,ice_cream,70
+2026-12-03,Sun,lunch,26,0,1760,DJ night,momos,80
+2026-12-03,Sun,lunch,26,0,1760,DJ night,bubble_tea,120
+2026-12-03,Sun,lunch,26,0,1760,DJ night,pizza,90
+2026-12-03,Sun,lunch,26,0,1760,DJ night,popcorn,60
+2026-12-03,Sun,lunch,26,0,1760,DJ night,ice_cream,70
+2026-12-03,Sun,evening,26,0,1760,DJ night,momos,80
+2026-12-03,Sun,evening,26,0,1760,DJ night,bubble_tea,120
+2026-12-03,Sun,evening,26,0,1760,DJ night,pizza,90
+2026-12-03,Sun,evening,26,0,1760,DJ night,popcorn,60
+2026-12-03,Sun,evening,26,0,1760,DJ night,ice_cream,70
+2026-12-04,Mon,lunch,25,0,1520,Sports final,momos,80
+2026-12-04,Mon,lunch,25,0,1520,Sports final,bubble_tea,120
+2026-12-04,Mon,lunch,25,0,1520,Sports final,pizza,90
+2026-12-04,Mon,lunch,25,0,1520,Sports final,popcorn,60
+2026-12-04,Mon,lunch,25,0,1520,Sports final,ice_cream,70
+2026-12-04,Mon,evening,25,0,1520,Sports final,momos,80
+2026-12-04,Mon,evening,25,0,1520,Sports final,bubble_tea,120
+2026-12-04,Mon,evening,25,0,1520,Sports final,pizza,90
+2026-12-04,Mon,evening,25,0,1520,Sports final,popcorn,60
+2026-12-04,Mon,evening,25,0,1520,Sports final,ice_cream,70
+2026-12-05,Tue,lunch,31,0,1487,DJ night,momos,80
+2026-12-05,Tue,lunch,31,0,1487,DJ night,bubble_tea,120
+2026-12-05,Tue,lunch,31,0,1487,DJ night,pizza,63
+2026-12-05,Tue,lunch,31,0,1487,DJ night,popcorn,60
+2026-12-05,Tue,lunch,31,0,1487,DJ night,ice_cream,70
+2026-12-05,Tue,evening,31,0,1487,DJ night,momos,80
+2026-12-05,Tue,evening,31,0,1487,DJ night,bubble_tea,120
+2026-12-05,Tue,evening,31,0,1487,DJ night,pizza,63
+2026-12-05,Tue,evening,31,0,1487,DJ night,popcorn,60
+2026-12-05,Tue,evening,31,0,1487,DJ night,ice_cream,70
+2026-12-06,Wed,lunch,31,0,1541,Cultural fest,momos,80
+2026-12-06,Wed,lunch,31,0,1541,Cultural fest,bubble_tea,120
+2026-12-06,Wed,lunch,31,0,1541,Cultural fest,pizza,90
+2026-12-06,Wed,lunch,31,0,1541,Cultural fest,popcorn,60
+2026-12-06,Wed,lunch,31,0,1541,Cultural fest,ice_cream,70
+2026-12-06,Wed,evening,31,0,1541,Cultural fest,momos,80
+2026-12-06,Wed,evening,31,0,1541,Cultural fest,bubble_tea,120
+2026-12-06,Wed,evening,31,0,1541,Cultural fest,pizza,90
+2026-12-06,Wed,evening,31,0,1541,Cultural fest,popcorn,60
+2026-12-06,Wed,evening,31,0,1541,Cultural fest,ice_cream,70

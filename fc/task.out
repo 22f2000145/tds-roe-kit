@@ -1,0 +1,414 @@
+saved history.csv
+saved upcoming.csv
+saved items.csv
+saved starter_plan.csv
+{
+ "lab": "forecast",
+ "level": 172,
+ "ends_at": 1795870779628,
+ "now": 1795870797701,
+ "checks": {
+  "used": 0,
+  "spent": 0,
+  "next_cost": 0,
+  "max_after_next": 1,
+  "left": 1,
+  "checks_left": 5
+ },
+ "feedback": [],
+ "submitted": [
+  {
+   "level": 1,
+   "quality": 0.7934,
+   "fraction": 0.7934,
+   "gained": 3.17
+  },
+  {
+   "level": 2,
+   "quality": 0.8118,
+   "fraction": 0.8118,
+   "gained": 4.06
+  },
+  {
+   "level": 3,
+   "quality": 0.6067,
+   "fraction": 0.5764,
+   "gained": 3.46
+  },
+  {
+   "level": 4,
+   "quality": 0.8258,
+   "fraction": 0.7845,
+   "gained": 5.33
+  },
+  {
+   "level": 5,
+   "quality": 0.7639,
+   "fraction": 0.7639,
+   "gained": 0.61
+  },
+  {
+   "level": 6,
+   "quality": 0.7001,
+   "fraction": 0.7001,
+   "gained": 0.56
+  },
+  {
+   "level": 7,
+   "quality": 0.7032,
+   "fraction": 0.7032,
+   "gained": 0.56
+  },
+  {
+   "level": 8,
+   "quality": 0.7702,
+   "fraction": 0.7702,
+   "gained": 0.62
+  },
+  {
+   "level": 9,
+   "quality": 0.7601,
+   "fraction": 0.7601,
+   "gained": 0.61
+  },
+  {
+   "level": 10,
+   "quality": 0.7206,
+   "fraction": 0.7206,
+   "gained": 0.58
+  },
+  {
+   "level": 11,
+   "quality": 0.6919,
+   "fraction": 0.6919,
+   "gained": 0.55
+  },
+  {
+   "level": 12,
+   "quality": 0.8033,
+   "fraction": 0.8033,
+   "gained": 0.64
+  },
+  {
+   "level": 13,
+   "quality": 0.7929,
+   "fraction": 0.7929,
+   "gained": 0.63
+  },
+  {
+   "level": 14,
+   "quality": 0.6706,
+   "fraction": 0.6706,
+   "gained": 0.54
+  },
+  {
+   "level": 15,
+   "quality": 0.5438,
+   "fraction": 0.5438,
+   "gained": 0.44
+  },
+  {
+   "level": 16,
+   "quality": 0.7158,
+   "fraction": 0.7158,
+   "gained": 0.57
+  },
+  {
+   "level": 17,
+   "quality": 0.8234,
+   "fraction": 0.8234,
+   "gained": 0.66
+  },
+  {
+   "level": 18,
+   "quality": 0.7113,
+   "fraction": 0.7113,
+   "gained": 0.57
+  },
+  {
+   "level": 19,
+   "quality": 0.8499,
+   "fraction": 0.8499,
+   "gained": 0.68
+  },
+  {
+   "level": 20,
+   "quality": 0.815,
+   "fraction": 0.815,
+   "gained": 0.65
+  },
+  {
+   "level": 21,
+   "quality": 0.3308,
+   "fraction": 0.3308,
+   "gained": 0.27
+  },
+  {
+   "level": 22,
+   "quality": 0.7399,
+   "fraction": 0.7399,
+   "gained": 0.59
+  },
+  {
+   "level": 23,
+   "quality": 0.7924,
+   "fraction": 0.7924,
+   "gained": 0.63
+  },
+  {
+   "level": 24,
+   "quality": 0.8187,
+   "fraction": 0.8187,
+   "gained": 0.66
+  },
+  {
+   "level": 25,
+   "quality": 0.378,
+   "fraction": 0.378,
+   "gained": 0.3
+  },
+  {
+   "level": 26,
+   "quality": 0.7839,
+   "fraction": 0.7839,
+   "gained": 0.63
+  },
+  {
+   "level": 27,
+   "quality": 0.6688,
+   "fraction": 0.6688,
+   "gained": 0.54
+  },
+  {
+   "level": 28,
+   "quality": 0.6702,
+   "fraction": 0.6702,
+   "gained": 0.54
+  },
+  {
+   "level": 29,
+   "quality": 0.7801,
+   "fraction": 0.7801,
+   "gained": 0.62
+  },
+  {
+   "level": 30,
+   "quality": 0.6562,
+   "fraction": 0.6562,
+   "gained": 0.53
+  },
+  {
+   "level": 31,
+   "quality": 0.7452,
+   "fraction": 0.7452,
+   "gained": 0.6
+  },
+  {
+   "level": 32,
+   "quality": 0.7534,
+   "fraction": 0.7534,
+   "gained": 0.6
+  },
+  {
+   "level": 33,
+   "quality": 0.8054,
+   "fraction": 0.8054,
+   "gained": 0.64
+  },
+  {
+   "level": 34,
+   "quality": 0.661,
+   "fraction": 0.661,
+   "gained": 0.53
+  },
+  {
+   "level": 35,
+   "quality": 0.6015,
+   "fraction": 0.6015,
+   "gained": 0.48
+  },
+  {
+   "level": 36,
+   "quality": 0.6074,
+   "fraction": 0.6074,
+   "gained": 0.49
+  },
+  {
+   "level": 37,
+   "quality": 0.7607,
+   "fraction": 0.7607,
+   "gained": 0.61
+  },
+  {
+   "level": 38,
+   "quality": 0.7094,
+   "fraction": 0.7094,
+   "gained": 0.57
+  },
+  {
+   "level": 39,
+   "quality": 0.6956,
+   "fraction": 0.6956,
+   "gained": 0.56
+  },
+  {
+   "level": 40,
+   "quality": 0.8252,
+   "fraction": 0.8252,
+   "gained": 0.66
+  },
+  {
+   "level": 41,
+   "quality": 0.6286,
+   "fraction": 0.6286,
+   "gained": 0.5
+  },
+  {
+   "level": 42,
+   "quality": 0.6446,
+   "fraction": 0.6446,
+   "gained": 0.52
+  },
+  {
+   "level": 43,
+   "quality": 0.7587,
+   "fraction": 0.7587,
+   "gained": 0.61
+  },
+  {
+   "level": 44,
+   "quality": 0.5069,
+   "fraction": 0.5069,
+   "gained": 0.41
+  },
+  {
+   "level": 45,
+   "quality": 0.6637,
+   "fraction": 0.6637,
+   "gained": 0.53
+  },
+  {
+   "level": 46,
+   "quality": 0.7667,
+   "fraction": 0.7667,
+   "gained": 0.61
+  },
+  {
+   "level": 47,
+   "quality": 0.7705,
+   "fraction": 0.7705,
+   "gained": 0.62
+  },
+  {
+   "level": 48,
+   "quality": 0.6044,
+   "fraction": 0.6044,
+   "gained": 0.48
+  },
+  {
+   "level": 49,
+   "quality": 0.686,
+   "fraction": 0.686,
+   "gained": 0.55
+  },
+  {
+   "level": 50,
+   "quality": 0.5686,
+   "fraction": 0.5686,
+   "gained": 0.46
+  },
+  {
+   "level": 51,
+   "quality": 0.7026,
+   "fraction": 0.7026,
+   "gained": 0.56
+  },
+  {
+   "level": 52,
+   "quality": 0.6502,
+   "fraction": 0.6502,
+   "gained": 0.52
+  },
+  {
+   "level": 53,
+   "quality": 0.6299,
+   "fraction": 0.6299,
+   "gained": 0.5
+  },
+  {
+   "level": 54,
+   "quality": 0.8068,
+   "fraction": 0.8068,
+   "gained": 0.65
+  },
+  {
+   "level": 55,
+   "quality": 0.7262,
+   "fraction": 0.7262,
+   "gained": 0.58
+  },
+  {
+   "level": 56,
+   "quality": 0.6102,
+   "fraction": 0.6102,
+   "gained": 0.49
+  },
+  {
+   "level": 57,
+   "quality": 0.835,
+   "fraction": 0.835,
+   "gained": 0.67
+  },
+  {
+   "level": 58,
+   "quality": 0.6855,
+   "fraction": 0.6855,
+   "gained": 0.55
+  },
+  {
+   "level": 59,
+   "quality": 0.7871,
+   "fraction": 0.7871,
+   "gained": 0.63
+  },
+  {
+   "level": 60,
+   "quality": 0.7976,
+   "fraction": 0.7976,
+   "gained": 0.64
+  },
+  {
+   "level": 61,
+   "quality": 0.5844,
+   "fraction": 0.5844,
+   "gained": 0.47
+  },
+  {
+   "level": 62,
+   "quality": 0.7013,
+   "fraction": 0.7013,
+   "gained": 0.56
+  },
+  {
+   "level": 63,
+   "quality": 0.8169,
+   "fraction": 0.8169,
+   "gained": 0.65
+  },
+  {
+   "level": 64,
+   "quality": 0.6693,
+   "fraction": 0.6693,
+   "gained": 0.54
+  },
+  {
+   "level": 65,
+   "quality": 0.6756,
+   "fraction": 0.6756,
+   "gained": 0.54
+  },
+  {
+   "level": 66,
+   "quality": 0.8643,
+   "fraction": 0.8643,
+  

@@ -1,0 +1,27 @@
+logs 2
+Level 2. Each line is: path, status code, response time in ms.
+/api/data 404 236
+/api/upload 200 443
+/api/upload 201 700
+/api/upload 404 852
+/health 500 153
+/api/upload 201 26
+/api/login 404 883
+/api/login 201 403
+/api/data 200 312
+/health 503 161
+/health 404 570
+/api/upload 500 881
+/api/data 500 679
+/api/login 404 212
+/api/login 503 235
+/api/upload 404 819
+/api/data 503 223
+/health 500 294
+/api/upload 201 70
+/api/data 201 446
+/api/upload 500 10
+/health 500 615
+/health 200 338
+/health 500 126
+What is the total response time (ms) of the requests with status 500 or 503? Type a number.

@@ -1,0 +1,6 @@
+item,label,price,unit_cost,leftover_value,prep_minutes
+momos,Momos (plate),80,45,0,2
+bubble_tea,Bubble tea,120,25,0,1.5
+pizza,Pizza slice,90,58,0,3
+popcorn,Popcorn (tub),60,12,9,0.5
+ice_cream,Ice cream (cup),70,28,18,0.5

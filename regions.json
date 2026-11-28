@@ -1,0 +1,1 @@
+{"t":"batch","m":[{"t":"tiles","tiles":[1000,2,1079,1,1158,2],"objs":[],"doors":[],"notes":[],"regions":[{"id":12,"type":"meeting","name":"Meeting Room Nanda Devi","x":39,"y":13,"w":10,"h":9,"market":false}]},{"t":"others","list":[]},{"t":"me","x":43,"y":16,"moving":true}]}

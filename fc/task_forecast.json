@@ -1,0 +1,1105 @@
+{
+ "lab": "forecast",
+ "level": 172,
+ "ends_at": 1795870779628,
+ "now": 1795870797701,
+ "checks": {
+  "used": 0,
+  "spent": 0,
+  "next_cost": 0,
+  "max_after_next": 1,
+  "left": 1,
+  "checks_left": 5
+ },
+ "feedback": [],
+ "submitted": [
+  {
+   "level": 1,
+   "quality": 0.7934,
+   "fraction": 0.7934,
+   "gained": 3.17
+  },
+  {
+   "level": 2,
+   "quality": 0.8118,
+   "fraction": 0.8118,
+   "gained": 4.06
+  },
+  {
+   "level": 3,
+   "quality": 0.6067,
+   "fraction": 0.5764,
+   "gained": 3.46
+  },
+  {
+   "level": 4,
+   "quality": 0.8258,
+   "fraction": 0.7845,
+   "gained": 5.33
+  },
+  {
+   "level": 5,
+   "quality": 0.7639,
+   "fraction": 0.7639,
+   "gained": 0.61
+  },
+  {
+   "level": 6,
+   "quality": 0.7001,
+   "fraction": 0.7001,
+   "gained": 0.56
+  },
+  {
+   "level": 7,
+   "quality": 0.7032,
+   "fraction": 0.7032,
+   "gained": 0.56
+  },
+  {
+   "level": 8,
+   "quality": 0.7702,
+   "fraction": 0.7702,
+   "gained": 0.62
+  },
+  {
+   "level": 9,
+   "quality": 0.7601,
+   "fraction": 0.7601,
+   "gained": 0.61
+  },
+  {
+   "level": 10,
+   "quality": 0.7206,
+   "fraction": 0.7206,
+   "gained": 0.58
+  },
+  {
+   "level": 11,
+   "quality": 0.6919,
+   "fraction": 0.6919,
+   "gained": 0.55
+  },
+  {
+   "level": 12,
+   "quality": 0.8033,
+   "fraction": 0.8033,
+   "gained": 0.64
+  },
+  {
+   "level": 13,
+   "quality": 0.7929,
+   "fraction": 0.7929,
+   "gained": 0.63
+  },
+  {
+   "level": 14,
+   "quality": 0.6706,
+   "fraction": 0.6706,
+   "gained": 0.54
+  },
+  {
+   "level": 15,
+   "quality": 0.5438,
+   "fraction": 0.5438,
+   "gained": 0.44
+  },
+  {
+   "level": 16,
+   "quality": 0.7158,
+   "fraction": 0.7158,
+   "gained": 0.57
+  },
+  {
+   "level": 17,
+   "quality": 0.8234,
+   "fraction": 0.8234,
+   "gained": 0.66
+  },
+  {
+   "level": 18,
+   "quality": 0.7113,
+   "fraction": 0.7113,
+   "gained": 0.57
+  },
+  {
+   "level": 19,
+   "quality": 0.8499,
+   "fraction": 0.8499,
+   "gained": 0.68
+  },
+  {
+   "level": 20,
+   "quality": 0.815,
+   "fraction": 0.815,
+   "gained": 0.65
+  },
+  {
+   "level": 21,
+   "quality": 0.3308,
+   "fraction": 0.3308,
+   "gained": 0.27
+  },
+  {
+   "level": 22,
+   "quality": 0.7399,
+   "fraction": 0.7399,
+   "gained": 0.59
+  },
+  {
+   "level": 23,
+   "quality": 0.7924,
+   "fraction": 0.7924,
+   "gained": 0.63
+  },
+  {
+   "level": 24,
+   "quality": 0.8187,
+   "fraction": 0.8187,
+   "gained": 0.66
+  },
+  {
+   "level": 25,
+   "quality": 0.378,
+   "fraction": 0.378,
+   "gained": 0.3
+  },
+  {
+   "level": 26,
+   "quality": 0.7839,
+   "fraction": 0.7839,
+   "gained": 0.63
+  },
+  {
+   "level": 27,
+   "quality": 0.6688,
+   "fraction": 0.6688,
+   "gained": 0.54
+  },
+  {
+   "level": 28,
+   "quality": 0.6702,
+   "fraction": 0.6702,
+   "gained": 0.54
+  },
+  {
+   "level": 29,
+   "quality": 0.7801,
+   "fraction": 0.7801,
+   "gained": 0.62
+  },
+  {
+   "level": 30,
+   "quality": 0.6562,
+   "fraction": 0.6562,
+   "gained": 0.53
+  },
+  {
+   "level": 31,
+   "quality": 0.7452,
+   "fraction": 0.7452,
+   "gained": 0.6
+  },
+  {
+   "level": 32,
+   "quality": 0.7534,
+   "fraction": 0.7534,
+   "gained": 0.6
+  },
+  {
+   "level": 33,
+   "quality": 0.8054,
+   "fraction": 0.8054,
+   "gained": 0.64
+  },
+  {
+   "level": 34,
+   "quality": 0.661,
+   "fraction": 0.661,
+   "gained": 0.53
+  },
+  {
+   "level": 35,
+   "quality": 0.6015,
+   "fraction": 0.6015,
+   "gained": 0.48
+  },
+  {
+   "level": 36,
+   "quality": 0.6074,
+   "fraction": 0.6074,
+   "gained": 0.49
+  },
+  {
+   "level": 37,
+   "quality": 0.7607,
+   "fraction": 0.7607,
+   "gained": 0.61
+  },
+  {
+   "level": 38,
+   "quality": 0.7094,
+   "fraction": 0.7094,
+   "gained": 0.57
+  },
+  {
+   "level": 39,
+   "quality": 0.6956,
+   "fraction": 0.6956,
+   "gained": 0.56
+  },
+  {
+   "level": 40,
+   "quality": 0.8252,
+   "fraction": 0.8252,
+   "gained": 0.66
+  },
+  {
+   "level": 41,
+   "quality": 0.6286,
+   "fraction": 0.6286,
+   "gained": 0.5
+  },
+  {
+   "level": 42,
+   "quality": 0.6446,
+   "fraction": 0.6446,
+   "gained": 0.52
+  },
+  {
+   "level": 43,
+   "quality": 0.7587,
+   "fraction": 0.7587,
+   "gained": 0.61
+  },
+  {
+   "level": 44,
+   "quality": 0.5069,
+   "fraction": 0.5069,
+   "gained": 0.41
+  },
+  {
+   "level": 45,
+   "quality": 0.6637,
+   "fraction": 0.6637,
+   "gained": 0.53
+  },
+  {
+   "level": 46,
+   "quality": 0.7667,
+   "fraction": 0.7667,
+   "gained": 0.61
+  },
+  {
+   "level": 47,
+   "quality": 0.7705,
+   "fraction": 0.7705,
+   "gained": 0.62
+  },
+  {
+   "level": 48,
+   "quality": 0.6044,
+   "fraction": 0.6044,
+   "gained": 0.48
+  },
+  {
+   "level": 49,
+   "quality": 0.686,
+   "fraction": 0.686,
+   "gained": 0.55
+  },
+  {
+   "level": 50,
+   "quality": 0.5686,
+   "fraction": 0.5686,
+   "gained": 0.46
+  },
+  {
+   "level": 51,
+   "quality": 0.7026,
+   "fraction": 0.7026,
+   "gained": 0.56
+  },
+  {
+   "level": 52,
+   "quality": 0.6502,
+   "fraction": 0.6502,
+   "gained": 0.52
+  },
+  {
+   "level": 53,
+   "quality": 0.6299,
+   "fraction": 0.6299,
+   "gained": 0.5
+  },
+  {
+   "level": 54,
+   "quality": 0.8068,
+   "fraction": 0.8068,
+   "gained": 0.65
+  },
+  {
+   "level": 55,
+   "quality": 0.7262,
+   "fraction": 0.7262,
+   "gained": 0.58
+  },
+  {
+   "level": 56,
+   "quality": 0.6102,
+   "fraction": 0.6102,
+   "gained": 0.49
+  },
+  {
+   "level": 57,
+   "quality": 0.835,
+   "fraction": 0.835,
+   "gained": 0.67
+  },
+  {
+   "level": 58,
+   "quality": 0.6855,
+   "fraction": 0.6855,
+   "gained": 0.55
+  },
+  {
+   "level": 59,
+   "quality": 0.7871,
+   "fraction": 0.7871,
+   "gained": 0.63
+  },
+  {
+   "level": 60,
+   "quality": 0.7976,
+   "fraction": 0.7976,
+   "gained": 0.64
+  },
+  {
+   "level": 61,
+   "quality": 0.5844,
+   "fraction": 0.5844,
+   "gained": 0.47
+  },
+  {
+   "level": 62,
+   "quality": 0.7013,
+   "fraction": 0.7013,
+   "gained": 0.56
+  },
+  {
+   "level": 63,
+   "quality": 0.8169,
+   "fraction": 0.8169,
+   "gained": 0.65
+  },
+  {
+   "level": 64,
+   "quality": 0.6693,
+   "fraction": 0.6693,
+   "gained": 0.54
+  },
+  {
+   "level": 65,
+   "quality": 0.6756,
+   "fraction": 0.6756,
+   "gained": 0.54
+  },
+  {
+   "level": 66,
+   "quality": 0.8643,
+   "fraction": 0.8643,
+   "gained": 0.69
+  },
+  {
+   "level": 67,
+   "quality": 0.6548,
+   "fraction": 0.6548,
+   "gained": 0.52
+  },
+  {
+   "level": 68,
+   "quality": 0.822,
+   "fraction": 0.822,
+   "gained": 0.66
+  },
+  {
+   "level": 69,
+   "quality": 0.6841,
+   "fraction": 0.6841,
+   "gained": 0.55
+  },
+  {
+   "level": 70,
+   "quality": 0.3983,
+   "fraction": 0.3983,
+   "gained": 0.32
+  },
+  {
+   "level": 71,
+   "quality": 0.7064,
+   "fraction": 0.7064,
+   "gained": 0.57
+  },
+  {
+   "level": 72,
+   "quality": 0.8228,
+   "fraction": 0.8228,
+   "gained": 0.66
+  },
+  {
+   "level": 73,
+   "quality": 0.5946,
+   "fraction": 0.5946,
+   "gained": 0.48
+  },
+  {
+   "level": 74,
+   "quality": 0.6154,
+   "fraction": 0.6154,
+   "gained": 0.49
+  },
+  {
+   "level": 75,
+   "quality": 0.721,
+   "fraction": 0.721,
+   "gained": 0.58
+  },
+  {
+   "level": 76,
+   "quality": 0.6634,
+   "fraction": 0.6634,
+   "gained": 0.53
+  },
+  {
+   "level": 77,
+   "quality": 0.829,
+   "fraction": 0.829,
+   "gained": 0.66
+  },
+  {
+   "level": 78,
+   "quality": 0.715,
+   "fraction": 0.715,
+   "gained": 0.57
+  },
+  {
+   "level": 79,
+   "quality": 0.8567,
+   "fraction": 0.8567,
+   "gained": 0.69
+  },
+  {
+   "level": 80,
+   "quality": 0.6099,
+   "fraction": 0.6099,
+   "gained": 0.49
+  },
+  {
+   "level": 81,
+   "quality": 0.7909,
+   "fraction": 0.7909,
+   "gained": 0.63
+  },
+  {
+   "level": 82,
+   "quality": 0.7292,
+   "fraction": 0.7292,
+   "gained": 0.58
+  },
+  {
+   "level": 83,
+   "quality": 0.6503,
+   "fraction": 0.6503,
+   "gained": 0.52
+  },
+  {
+   "level": 84,
+   "quality": 0.7425,
+   "fraction": 0.7425,
+   "gained": 0.59
+  },
+  {
+   "level": 85,
+   "quality": 0.6916,
+   "fraction": 0.6916,
+   "gained": 0.55
+  },
+  {
+   "level": 86,
+   "quality": 0.8502,
+   "fraction": 0.8502,
+   "gained": 0.68
+  },
+  {
+   "level": 87,
+   "quality": 0.7155,
+   "fraction": 0.7155,
+   "gained": 0.57
+  },
+  {
+   "level": 88,
+   "quality": 0.6847,
+   "fraction": 0.6847,
+   "gained": 0.55
+  },
+  {
+   "level": 89,
+   "quality": 0.6804,
+   "fraction": 0.6804,
+   "gained": 0.54
+  },
+  {
+   "level": 90,
+   "quality": 0.5759,
+   "fraction": 0.5759,
+   "gained": 0.46
+  },
+  {
+   "level": 91,
+   "quality": 0.5126,
+   "fraction": 0.5126,
+   "gained": 0.41
+  },
+  {
+   "level": 92,
+   "quality": 0.6442,
+   "fraction": 0.6442,
+   "gained": 0.52
+  },
+  {
+   "level": 93,
+   "quality": 0.6657,
+   "fraction": 0.6657,
+   "gained": 0.53
+  },
+  {
+   "level": 94,
+   "quality": 0.5327,
+   "fraction": 0.5327,
+   "gained": 0.43
+  },
+  {
+   "level": 95,
+   "quality": 0.7483,
+   "fraction": 0.7483,
+   "gained": 0.6
+  },
+  {
+   "level": 96,
+   "quality": 0.6056,
+   "fraction": 0.6056,
+   "gained": 0.48
+  },
+  {
+   "level": 97,
+   "quality": 0.5991,
+   "fraction": 0.5991,
+   "gained": 0.48
+  },
+  {
+   "level": 98,
+   "quality": 0.7816,
+   "fraction": 0.7816,
+   "gained": 0.63
+  },
+  {
+   "level": 99,
+   "quality": 0.6064,
+   "fraction": 0.6064,
+   "gained": 0.49
+  },
+  {
+   "level": 100,
+   "quality": 0.7491,
+   "fraction": 0.7491,
+   "gained": 0.6
+  },
+  {
+   "level": 101,
+   "quality": 0.7603,
+   "fraction": 0.7603,
+   "gained": 0.61
+  },
+  {
+   "level": 102,
+   "quality": 0.6556,
+   "fraction": 0.6556,
+   "gained": 0.52
+  },
+  {
+   "level": 103,
+   "quality": 0.7874,
+   "fraction": 0.7874,
+   "gained": 0.63
+  },
+  {
+   "level": 104,
+   "quality": 0.7101,
+   "fraction": 0.7101,
+   "gained": 0.57
+  },
+  {
+   "level": 105,
+   "quality": 0.8212,
+   "fraction": 0.8212,
+   "gained": 0.66
+  },
+  {
+   "level": 106,
+   "quality": 0.8262,
+   "fraction": 0.8262,
+   "gained": 0.66
+  },
+  {
+   "level": 107,
+   "quality": 0.7995,
+   "fraction": 0.7995,
+   "gained": 0.64
+  },
+  {
+   "level": 108,
+   "quality": 0.7722,
+   "fraction": 0.7722,
+   "gained": 0.62
+  },
+  {
+   "level": 109,
+   "quality": 0.7166,
+   "fraction": 0.7166,
+   "gained": 0.57
+  },
+  {
+   "level": 110,
+   "quality": 0.7591,
+   "fraction": 0.7591,
+   "gained": 0.61
+  },
+  {
+   "level": 111,
+   "quality": 0.7396,
+   "fraction": 0.7396,
+   "gained": 0.59
+  },
+  {
+   "level": 112,
+   "quality": 0.8789,
+   "fraction": 0.8789,
+   "gained": 0.7
+  },
+  {
+   "level": 113,
+   "quality": 0.7212,
+   "fraction": 0.7212,
+   "gained": 0.58
+  },
+  {
+   "level": 114,
+   "quality": 0.8048,
+   "fraction": 0.8048,
+   "gained": 0.64
+  },
+  {
+   "level": 115,
+   "quality": 0.8657,
+   "fraction": 0.8657,
+   "gained": 0.69
+  },
+  {
+   "level": 116,
+   "quality": 0.7573,
+   "fraction": 0.7573,
+   "gained": 0.61
+  },
+  {
+   "level": 117,
+   "quality": 0.8118,
+   "fraction": 0.8118,
+   "gained": 0.65
+  },
+  {
+   "level": 118,
+   "quality": 0.7732,
+   "fraction": 0.7732,
+   "gained": 0.62
+  },
+  {
+   "level": 119,
+   "quality": 0.6318,
+   "fraction": 0.6318,
+   "gained": 0.51
+  },
+  {
+   "level": 120,
+   "quality": 0.8571,
+   "fraction": 0.8571,
+   "gained": 0.69
+  },
+  {
+   "level": 121,
+   "quality": 0.8195,
+   "fraction": 0.8195,
+   "gained": 0.66
+  },
+  {
+   "level": 122,
+   "quality": 0.7238,
+   "fraction": 0.7238,
+   "gained": 0.58
+  },
+  {
+   "level": 123,
+   "quality": 0.8289,
+   "fraction": 0.8289,
+   "gained": 0.66
+  },
+  {
+   "level": 124,
+   "quality": 0.7104,
+   "fraction": 0.7104,
+   "gained": 0.57
+  },
+  {
+   "level": 125,
+   "quality": 0.5941,
+   "fraction": 0.5941,
+   "gained": 0.48
+  },
+  {
+   "level": 126,
+   "quality": 0.731,
+   "fraction": 0.731,
+   "gained": 0.59
+  },
+  {
+   "level": 127,
+   "quality": 0.8325,
+   "fraction": 0.8325,
+   "gained": 0.67
+  },
+  {
+   "level": 128,
+   "quality": 0.6644,
+   "fraction": 0.6644,
+   "gained": 0.53
+  },
+  {
+   "level": 129,
+   "quality": 0.8096,
+   "fraction": 0.8096,
+   "gained": 0.65
+  },
+  {
+   "level": 130,
+   "quality": 0.728,
+   "fraction": 0.728,
+   "gained": 0.58
+  },
+  {
+   "level": 131,
+   "quality": 0.8515,
+   "fraction": 0.8515,
+   "gained": 0.68
+  },
+  {
+   "level": 132,
+   "quality": 0.8741,
+   "fraction": 0.8741,
+   "gained": 0.7
+  },
+  {
+   "level": 133,
+   "quality": 0.6487,
+   "fraction": 0.6487,
+   "gained": 0.52
+  },
+  {
+   "level": 134,
+   "quality": 0.7657,
+   "fraction": 0.7657,
+   "gained": 0.61
+  },
+  {
+   "level": 135,
+   "quality": 0.7479,
+   "fraction": 0.7479,
+   "gained": 0.6
+  },
+  {
+   "level": 136,
+   "quality": 0.494,
+   "fraction": 0.494,
+   "gained": 0.4
+  },
+  {
+   "level": 137,
+   "quality": 0.7636,
+   "fraction": 0.7636,
+   "gained": 0.61
+  },
+  {
+   "level": 138,
+   "quality": 0.7731,
+   "fraction": 0.7731,
+   "gained": 0.62
+  },
+  {
+   "level": 139,
+   "quality": 0.7532,
+   "fraction": 0.7532,
+   "gained": 0.6
+  },
+  {
+   "level": 140,
+   "quality": 0.7376,
+   "fraction": 0.7376,
+   "gained": 0.59
+  },
+  {
+   "level": 141,
+   "quality": 0.7126,
+   "fraction": 0.7126,
+   "gained": 0.57
+  },
+  {
+   "level": 142,
+   "quality": 0.74,
+   "fraction": 0.74,
+   "gained": 0.59
+  },
+  {
+   "level": 143,
+   "quality": 0.7318,
+   "fraction": 0.7318,
+   "gained": 0.59
+  },
+  {
+   "level": 144,
+   "quality": 0.7583,
+   "fraction": 0.7583,
+   "gained": 0.61
+  },
+  {
+   "level": 145,
+   "quality": 0.6788,
+   "fraction": 0.6788,
+   "gained": 0.54
+  },
+  {
+   "level": 146,
+   "quality": 0.6917,
+   "fraction": 0.6917,
+   "gained": 0.55
+  },
+  {
+   "level": 147,
+   "quality": 0.701,
+   "fraction": 0.701,
+   "gained": 0.56
+  },
+  {
+   "level": 148,
+   "quality": 0.7895,
+   "fraction": 0.7895,
+   "gained": 0.63
+  },
+  {
+   "level": 149,
+   "quality": 0.6639,
+   "fraction": 0.6639,
+   "gained": 0.53
+  },
+  {
+   "level": 150,
+   "quality": 0.7319,
+   "fraction": 0.7319,
+   "gained": 0.59
+  },
+  {
+   "level": 151,
+   "quality": 0.8111,
+   "fraction": 0.8111,
+   "gained": 0.65
+  },
+  {
+   "level": 152,
+   "quality": 0.7816,
+   "fraction": 0.7816,
+   "gained": 0.63
+  },
+  {
+   "level": 153,
+   "quality": 0.7234,
+   "fraction": 0.7234,
+   "gained": 0.58
+  },
+  {
+   "level": 154,
+   "quality": 0.7625,
+   "fraction": 0.7625,
+   "gained": 0.61
+  },
+  {
+   "level": 155,
+   "quality": 0.4812,
+   "fraction": 0.4812,
+   "gained": 0.39
+  },
+  {
+   "level": 156,
+   "quality": 0.7575,
+   "fraction": 0.7575,
+   "gained": 0.61
+  },
+  {
+   "level": 157,
+   "quality": 0.8315,
+   "fraction": 0.8315,
+   "gained": 0.67
+  },
+  {
+   "level": 158,
+   "quality": 0.7045,
+   "fraction": 0.7045,
+   "gained": 0.56
+  },
+  {
+   "level": 159,
+   "quality": 0.7357,
+   "fraction": 0.7357,
+   "gained": 0.59
+  },
+  {
+   "level": 160,
+   "quality": 0.7604,
+   "fraction": 0.7604,
+   "gained": 0.61
+  },
+  {
+   "level": 161,
+   "quality": 0.8313,
+   "fraction": 0.8313,
+   "gained": 0.67
+  },
+  {
+   "level": 162,
+   "quality": 0.5915,
+   "fraction": 0.5915,
+   "gained": 0.47
+  },
+  {
+   "level": 163,
+   "quality": 0.771,
+   "fraction": 0.771,
+   "gained": 0.62
+  },
+  {
+   "level": 164,
+   "quality": 0.6871,
+   "fraction": 0.6871,
+   "gained": 0.55
+  },
+  {
+   "level": 165,
+   "quality": 0.8066,
+   "fraction": 0.8066,
+   "gained": 0.65
+  },
+  {
+   "level": 166,
+   "quality": 0.7655,
+   "fraction": 0.7655,
+   "gained": 0.61
+  },
+  {
+   "level": 167,
+   "quality": 0.6728,
+   "fraction": 0.6728,
+   "gained": 0.54
+  },
+  {
+   "level": 168,
+   "quality": 0.6875,
+   "fraction": 0.6875,
+   "gained": 0.55
+  },
+  {
+   "level": 169,
+   "quality": 0.6227,
+   "fraction": 0.6227,
+   "gained": 0.5
+  },
+  {
+   "level": 170,
+   "quality": 0.6981,
+   "fraction": 0.6981,
+   "gained": 0.56
+  },
+  {
+   "level": 171,
+   "quality": 0.8137,
+   "fraction": 0.8137,
+   "gained": 0.65
+  }
+ ],
+ "task": {
+  "lab": "forecast",
+  "level": 172,
+  "stage": 1,
+  "title": "Food stall, level 172",
+  "story": "You run a food stall at the college festival. Decide how many of each item to prepare for each slot next week. If you run out, you lose sales. If you make too much, you waste money. Make as much profit as you can.",
+  "notes": [
+   "Prices are in rupees. Each item you prepare costs its unit cost. Leftovers at the end of a slot are worth their leftover value (often nothing).",
+   "The manager says: \"We sold out a lot last month.\"",
+   "On pizza discount days, pizza costs 30% less."
+  ],
+  "items": [
+   {
+    "item": "momos",
+    "label": "Momos (plate)",
+    "price": 80,
+    "unit_cost": 45,
+    "leftover_value": 0,
+    "prep_minutes": 2
+   },
+   {
+    "item": "bubble_tea",
+    "label": "Bubble tea",
+    "price": 120,
+    "unit_cost": 25,
+    "leftover_value": 0,
+    "prep_minutes": 1.5
+   },
+   {
+    "item": "pizza",
+    "label": "Pizza slice",
+    "price": 90,
+    "unit_cost": 58,
+    "leftover_value": 0,
+    "prep_minutes": 3
+   },
+   {
+    "item": "popcorn",
+    "label": "Popcorn (tub)",
+    "price": 60,
+    "unit_cost": 12,
+    "leftover_value": 9,
+    "prep_minutes": 0.5
+   },
+   {
+    "item": "ice_cream",
+    "label": "Ice cream (cup)",
+    "price": 70,
+    "unit_cost": 28,
+    "leftover_value": 18,
+    "prep_minutes": 0.5
+   }
+  ],
+  "capacity": null
+ },
+ "files": {
+  "history_csv": "date,day,slot,temp_c,rain_mm,attendance,event,item,price,prepared,sold\n2026-11-02,Thu,lunch,37,0,834,,momos,80,16,13\n2026-11-02,Thu,lunch,37,0,834,,bubble_tea,120,28,28\n2026-11-02,Thu,lunch,37,0,834,,pizza,63,30,26\n2026-11-02,Thu,lunch,37,0,834,,popcorn,60,14,14\n2026-11-02,Thu,lunch,37,0,834,,ice_cream,70,34,32\n2026-11-02,Thu,evening,37,0,834,,momos,80,20,20\n2026-11-02,Thu,evening,37,0,834,,bubble_tea,120,39,35\n2026-11-02,Thu,evening,37,0,834,,pizza,63,26,26\n2026-11-02,Thu,evening,37,0,834,,popcorn,60,20,20\n2026-11-02,Thu,evening,37,0,834,,ice_cream,70,49,38\n2026-11-03,Fri,lunch,37,0,982,,momos,80,29,29\n2026-11-03,Fri,lunch,37,0,982,,bubble_tea,120,30,30\n2026-11-03,Fri,lunch,37,0,982,,pizza,90,38,38\n2026-11-03,Fri,lunch,37,0,982,,popcorn,60,15,13\n2026-11-03,Fri,lunch,37,0,982,,ice_cream,70,68,68\n2026-11-03,Fri,evening,37,0,982,,momos,80,40,29\n2026-11-03,Fri,evening,37,0,982,,bubble_tea,120,51,23\n2026-11-03,Fri,evening,37,0,982,,pizza,90,30,30\n2026-11-03,Fri,evening,37,0,982,,popcorn,60,32,32\n2026-11-03,Fri,evening,37,0,982,,ice_cream,70,85,54\n2026-11-04,Sat,lunch,33,19,1302,Cultural fest,momos,80,161,161\n2026-11-04,Sat,lunch,33,19,1302,Cultural fest,bubble_tea,120,28,17\n2026-11-04,Sat,lunch,33,19,1302,Cultural fest,pizza,90,88,88\n2026-11-04,Sat,lunch,33,19,1302,Cultural fest,popcorn,60,95,89\n2026-11-04,Sat,lunch,33,19,1302,Cultural fest,ice_cream,70,45,36\n2026-11-04,Sat,evening,33,19,1302,Cultural fest,momos,80,177,177\n2026-11-04,Sat,evening,33,19,1302,Cultural fest,bubble_tea,120,44,44\n2026-11-04,Sat,evening,33,19,1302,Cultural fest,pizza,90,58,58\n2026-11-04,Sat,evening,33,19,1302,Cultural fest,popcorn,60,141,101\n2026-11-04,Sat,evening,33,19,1302,Cultural fest,ice_cream,70,42,42\n2026-11-05,Sun,lunch,32,3,1155,DJ night,momos,80,71,55\n2026-11-05,Sun,lunch,32,3,1155,DJ night,bubble_tea,120,29,29\n2026-11-05,Sun,lunch,32,3,1155,DJ night,pizza,90,59,59\n2026-11-05,Sun,lunch,32,3,1155,DJ night,popcorn,60,28,28\n2026-11-05,Sun,lunch,32,3,1155,DJ night,ice_cream,70,51,35\n2026-11-05,Sun,evening,32,3,1155,DJ night,momos,80,77,64\n2026-11-05,Sun,evening,32,3,1155,DJ night,bubble_tea,120,77,38\n2026-11-05,Sun,evening,32,3,1155,DJ night,pizza,90,37,37\n2026-11-05,Sun,evening,32,3,1155,DJ night,popcorn,60,56,56\n2026-11-05,Sun,evening,32,3,1155,DJ night,ice_cream,70,126,126\n2026-11-06,Mon,lunch,31,0,861,,momos,80,18,14\n2026-11-06,Mon,lunch,31,0,861,,bubble_tea,120,21,21\n2026-11-06,Mon,lunch,31,0,861,,pizza,63,40,40\n2026-11-06,Mon,lunch,31,0,861,,popcorn,60,12,12\n2026-11-06,Mon,lunch,31,0,861,,ice_cream,70,33,33\n2026-11-06,Mon,evening,31,0,861,,momos,80,17,17\n2026-11-06,Mon,evening,31,0,861,,bubble_tea,120,31,31\n2026-11-06,Mon,evening,31,0,861,,pizza,63,34,34\n2026-11-06,Mon,evening,31,0,861,,popcorn,60,27,27\n2026-11-06,Mon,evening,31,0,861,,ice_cream,70,29,29\n2026-11-07,Tue,lunch,30,0,993,,momos,80,31,31\n2026-11-07,Tue,lunch,30,0,993,,bubble_tea,120,18,12\n2026-11-07,Tue,lunch,30,0,993,,pizza,90,23,23\n2026-11-07,Tue,lunch,30,0,993,,popcorn,60,11,11\n2026-11-07,Tue,lunch,30,0,993,,ice_cream,70,29,29\n2026-11-07,Tue,evening,30,0,993,,momos,80,38,19\n2026-11-07,Tue,evening,30,0,993,,bubble_tea,120,24,24\n2026-11-07,Tue,evening,30,0,993,,pizza,90,26,16\n2026-11-07,Tue,evening,30,0,993,,popcorn,60,29,22\n2026-11-07,Tue,evening,30,0,993,,ice_cream,70,27,24\n2026-11-08,Wed,lunch,29,0,973,DJ night,momos,80,16,16\n2026-11-08,Wed,lunch,29,0,973,DJ night,bubble_tea,120,20,20\n2026-11-08,Wed,lunch,29,0,973,DJ night,pizza,63,35,32\n2026-11-08,Wed,lunch,29,0,973,DJ night,popcorn,60,12,12\n2026-11-08,Wed,lunch,29,0,973,DJ night,ice_cream,70,27,20\n2026-11-08,Wed,evening,29,0,973,DJ night,momos,80,27,26\n2026-11-08,Wed,evening,29,0,973,DJ night,bubble_tea,120,47,47\n2026-11-08,Wed,evening,29,0,973,DJ night,pizza,63,30,30\n2026-11-08,Wed,evening,29,0,973,DJ night,popcorn,60,40,19\n2026-11-08,Wed,evening,29,0,973,DJ night,ice_cream,70,58,36\n2026-11-09,Thu,lunch,27,0,942,,momos,80,33,15\n2026-11-09,Thu,lunch,27,0,942,,bubble_tea,120,11,11\n2026-11-09,Thu,lunch,27,0,942,,pizza,90,18,18\n2026-11-09,Thu,lunch,27,0,942,,popcorn,60,12,12\n2026-11-09,Thu,lunch,27,0,942,,ice_cream,70,20,20\n2026-11-09,Thu,evening,27,0,942,,momos,80,34,17\n2026-11-09,Thu,evening,27,0,942,,bubble_tea,120,17,17\n2026-11-09,Thu,evening,27,0,942,,pizza,90,22,17\n2026-11-09,Thu,evening,27,0,942,,popcorn,60,21,21\n2026-11-09,Thu,evening,27,0,942,,ice_cream,70,27,27\n2026-11-10,Fri,lunch,28,0,1063,Sports final,momos,80,50,50\n2026-11-10,Fri,lunch,28,0,1063,Sports final,bubble_tea,120,27,27\n2026-11-10,Fri,lunch,28,0,1063,Sports final,pizza,90,27,27\n2026-11-10,Fri,lunch,28,0,1063,Sports final,popcorn,60,19,19\n2026-11-10,Fri,lunch,28,0,1063,Sports final,ice_cream,70,35,26\n2026-11-10,Fri,evening,28,0,1063,Sports final,momos,80,52,52\n2026-11-10,Fri,evening,28,0,1063,Sports final,bubble_tea,120,37,13\n2026-11-10,Fri,evening,28,0,1063,Sports final,pizza,90,35,35\n2026-11-10,Fri,evening,28,0,1063,Sports final,popcorn,60,85,72\n2026-11-10,Fri,evening,28,0,1063,Sports final,ice_cream,70,37,37\n2026-11-11,Sat,lunch,26,0,1261,,momos,80,63,59\n2026-11-11,Sat,lunch,26,0,1261,,bubble_tea,120,22,18\n2026-11-11,Sat,lunch,26,0,1261,,pizza,90,39,39\n2026-11-11,Sat,lunch,26,0,1261,,popcorn,60,26,26\n2026-11-11,Sat,lunch,26,0,1261,,ice_cream,70,31,26\n2026-11-11,Sat,evening,26,0,1261,,momos,80,68,52\n2026-11-11,Sat,evening,26,0,1261,,bubble_tea,120,31,31\n2026-11-11,Sat,evening,26,0,1261,,pizza,90,49,36\n2026-11-11,Sat,evening,26,0,1261,,popcorn,60,50,50\n2026-11-11,Sat,evening,26,0,1261,,ice_cream,70,64,50\n2026-11-12,Sun,lunch,29,0,1267,,momos,80,55,55\n2026-11-12,Sun,lunch,29,0,1267,,bubble_tea,120,23,23\n2026-11-12,Sun,lunch,29,0,1267,,pizza,90,49,49\n2026-11-12,Sun,lunch,29,0,1267,,popcorn,60,25,25\n2026-11-12,Sun,lunch,29,0,1267,,ice_cream,70,50,43\n2026-11-12,Sun,evening,29,0,1267,,momos,80,58,58\n2026-11-12,Sun,evening,29,0,1267,,bubble_tea,120,32,23\n2026-11-12,Sun,evening,29,0,1267,,pizza,90,38,38\n2026-11-12,Sun,evening,29,0,1267,,popcorn,60,58,55\n2026-11-12,Sun,evening,29,0,1267,,ice_cream,70,72,46\n2026-11-13,Mon,lunch,26,0,1175,,momos,80,39,39\n2026-11-13,Mon,lunch,26,0,1175,,bubble_tea,120,19,11\n2026-11-13,Mon,lunch,26,0,1175,,pizza,90,29,15\n2026-11-13,Mon,lunch,26,0,1175,,popcorn,60,15,15\n2026-11-13,Mon,lunch,26,0,1175,,ice_cream,70,26,21\n2026-11-13,Mon,evening,26,0,1175,,momos,80,33,33\n2026-11-13,Mon,evening,26,0,1175,,bubble_tea,120,27,27\n2026-11-13,Mon,evening,26,0,1175,,pizza,90,26,26\n2026-11-13,Mon,evening,26,0,1175,,popcorn,60,23,23\n2026-11-13,Mon,evening,26,0,1175,,ice_cream,70,39,24\n2026-11-14,Tue,lunch,27,0,1157,,momos,80,30,30\n2026-11-14,Tue,lunch,27,0,1157,,bubble_tea,120,12,12\n2026-11-14,Tue,lunch,27,0,1157,,pizza,90,27,27\n2026-11-14,Tue,lunch,27,0,1157,,popcorn,60,21,14\n2026-11-14,Tue,lunch,27,0,1157,,ice_cream,70,29,29\n2026-11-14,Tue,evening,27,0,1157,,momos,80,34,23\n2026-11-14,Tue,evening,27,0,1157,,bubble_tea,120,27,18\n2026-11-14,Tue,evening,27,0,1157,,pizza,90,25,25\n2026-11-14,Tue,evening,27,0,1157,,popcorn,60,33,33\n2026-11-14,Tue,evening,27,0,1157,,ice_cream,70,36,36\n2026-11-15,Wed,lunch,31,0,1266,,momos,80,31,31\n2026-11-15,Wed,lunch,31,0,1266,,bubble_tea,120,22,22\n2026-11-15,Wed,lunch,31,0,1266,,pizza,90,28,28\n2026-11-15,Wed,lunch,31,0,1266,,popcorn,60,23,23\n2026-11-15,Wed,lunch,31,0,1266,,ice_cream,70,37,37\n2026-11-15,Wed,evening,31,0,1266,,momos,80,43,20\n2026-11-15,Wed,evening,31,0,1266,,bubble_tea,120,31,31\n2026-11-15,Wed,evening,31,0,1266,,pizza,90,25,22\n2026-11-15,Wed,evening,31,0,1266,,popcorn,60,31,21\n2026-11-15,Wed,evening,31,0,1266,,ice_cream,70,48,48\n2026-11-16,Thu,lunch,29,0,1260,Cultural fest,momos,80,66,66\n2026-11-16,Thu,lunch,29,0,1260,Cultural fest,bubble_tea,120,32,18\n2026-11-16,Thu,lunch,29,0,1260,Cultural fest,pizza,90,38,22\n2026-11-16,Thu,lunch,29,0,1260,Cultural fest,popcorn,60,30,19\n2026-11-16,Thu,lunch,29,0,1260,Cultural fest,ice_cream,70,46,46\n2026-11-16,Thu,evening,29,0,1260,Cultural fest,momos,80,70,56\n2026-11-16,Thu,evening,29,0,1260,Cultural fest,bubble_tea,120,47,25\n2026-11-16,Thu,evening,29,0,1260,Cultural fest,pizza,90,29,29\n2026-11-16,Thu,evening,29,0,1260,Cultural fest,popcorn,60,38,31\n2026-11-16,Thu,evening,29,0,1260,Cultural fest,ice_cream,70,36,24\n2026-11-17,Fri,lunch,29,0,1199,Cultural fest,momos,80,58,55\n2026-11-17,Fri,lunch,29,0,1199,Cultural fest,bubble_tea,120,49,24\n2026-11-17,Fri,lunch,29,0,1199,Cultural fest,pizza,63,74,74\n2026-11-17,Fri,lunch,29,0,1199,Cultural fest,popcorn,60,36,36\n2026-11-17,Fri,lunch,29,0,1199,Cultural fest,ice_cream,70,60,60\n2026-11-17,Fri,evening,29,0,1199,Cultural fest,momos,80,52,52\n2026-11-17,Fri,evening,29,0,1199,Cultural fest,bubble_tea,120,63,63\n2026-11-17,Fri,evening,29,0,1199,Cultural fest,pizza,63,86,82\n2026-11-17,Fri,evening,29,0,1199,Cultural fest,popcorn,60,73,73\n2026-11-17,Fri,evening,29,0,1199,Cultural fest,ice_cream,70,70,70\n2026-11-18,Sat,lunch,31,11,1414,DJ night,momos,80,64,62\n2026-11-18,Sat,lunch,31,11,1414,DJ night,bubble_tea,120,31,31\n2026-11-18,Sat,lunch,31,11,1414,DJ night,pizza,63,84,84\n2026-11-18,Sat,lunch,31,11,1414,DJ night,popcorn,60,34,34\n2026-11-18,Sat,lunch,31,11,1414,DJ night,ice_cream,70,30,27\n2026-11-18,Sat,evening,31,11,1414,DJ night,momos,80,58,48\n2026-11-18,Sat,evening,31,11,1414,DJ night,bubble_tea,120,75,75\n2026-11-18,Sat,evening,31,11,1414,DJ night,pizza,63,112,112\n2026-11-18,Sat,evening,31,11,1414,DJ night,popcorn,60,104,64\n2026-11-18,Sat,evening,31,11,1414,DJ night,ice_cream,70,85,64\n2026-11-19,Sun,lunch,35,0,1452,Sports final,momos,80,69,55\n2026-11-19,Sun,lunch,35,0,1452,Sports final,bubble_tea,120,49,49\n2026-11-19,Sun,lunch,35,0,1452,Sports final,pizza,90,56,56\n2026-11-19,Sun,lunch,35,0,1452,Sports final,popcorn,60,34,34\n2026-11-19,Sun,lunch,35,0,1452,Sports final,ice_cream,70,68,57\n2026-11-19,Sun,evening,35,0,1452,Sports final,momos,80,94,94\n2026-11-19,Sun,evening,35,0,1452,Sports final,bubble_tea,120,81,64\n2026-11-19,Sun,evening,35,0,1452,Sports final,pizza,90,53,53\n2026-11-19,Sun,evening,35,0,1452,Sports final,popcorn,60,129,88\n2026-11-19,Sun,evening,35,0,1452,Sports final,ice_cream,70,96,70\n2026-11-20,Mon,lunch,37,13,1210,,momos,80,42,42\n2026-11-20,Mon,lunch,37,13,1210,,bubble_tea,120,22,22\n2026-11-20,Mon,lunch,37,13,1210,,pizza,90,27,27\n2026-11-20,Mon,lunch,37,13,1210,,popcorn,60,32,32\n2026-11-20,Mon,lunch,37,13,1210,,ice_cream,70,26,26\n2026-11-20,Mon,evening,37,13,1210,,momos,80,67,67\n2026-11-20,Mon,evening,37,13,1210,,bubble_tea,120,27,27\n2026-11-20,Mon,evening,37,13,1210,,pizza,90,32,17\n2026-11-20,Mon,evening,37,13,1210,,popcorn,60,48,43\n2026-11-20,Mon,evening,37,13,1210,,ice_cream,70,48,33\n2026-11-21,Tue,lunch,31,0,1214,,momos,80,33,33\n2026-11-21,Tue,lunch,31,0,1214,,bubble_tea,120,22,10\n2026-11-21,Tue,lunch,31,0,1214,,pizza,90,34,34\n2026-11-21,Tue,lunch,31,0,1214,,popcorn,60,20,7\n2026-11-21,Tue,lunch,31,0,1214,,ice_cream,70,29,29\n2026-11-21,Tue,evening,31,0,1214,,momos,80,46,18\n2026-11-21,Tue,evening,31,0,1214,,bubble_tea,120,26,17\n2026-11-21,Tue,evening,31,0,1214,,pizza,90,29,29\n2026-11-21,Tue,evening,31,0,1214,,popcorn,60,35,35\n2026-11-21,Tue,evening,31,0,1214,,ice_cream,70,43,43\n2026-11-22,Wed,lunch,37,0,1335,,momos,80,17,15\n2026-11-22,Wed,lunch,37,0,1335,,bubble_tea,120,48,48\n2026-11-22,Wed,lunch,37,0,1335,,pizza,63,58,58\n2026-11-22,Wed,lunch,37,0,1335,,popcorn,60,20,17\n2026-11-22,Wed,lunch,37,0,1335,,ice_cream,70,48,48\n2026-11-22,Wed,evening,37,0,1335,,momos,80,20,20\n2026-11-22,Wed,evening,37,0,1335,,bubble_tea,120,42,42\n2026-11-22,Wed,evening,37,0,1335,,pizza,63,40,40\n2026-11-22,Wed,evening,37,0,1335,,popcorn,60,28,23\n2026-11-22,Wed,evening,37,0,1335,,ice_cream,70,83,83\n2026-11-23,Thu,lunch,35,0,1195,,momos,80,26,26\n2026-11-23,Thu,lunch,35,0,1195,,bubble_tea,120,33,33\n2026-11-23,Thu,lunch,35,0,1195,,pizza,90,25,25\n2026-11-23,Thu,lunch,35,0,1195,,popcorn,60,19,19\n2026-11-23,Thu,lunch,35,0,1195,,ice_cream,70,37,37\n2026-11-23,Thu,evening,35,0,1195,,momos,80,33,27\n2026-11-23,Thu,evening,35,0,1195,,bubble_tea,120,37,37\n2026-11-23,Thu,evening,35,0,1195,,pizza,90,21,21\n2026-11-23,Thu,evening,35,0,1195,,popcorn,60,28,22\n2026-11-23,Thu,evening,35,0,1195,,ice_cream,70,46,46\n2026-11-24,Fri,lunch,38,0,1142,,momos,80,44,39\n2026-11-24,Fri,lunch,38,0,1142,,bubble_tea,120,45,45\n2026-11-24,Fri,lunch,38,0,1142,,pizza,90,39,20\n2026-11-24,Fri,lunch,38,0,1142,,popcorn,60,21,21\n2026-11-24,Fri,lunch,38,0,1142,,ice_cream,70,81,55\n2026-11-24,Fri,evening,38,0,1142,,momos,80,39,39\n2026-11-24,Fri,evening,38,0,1142,,bubble_tea,120,49,49\n2026-11-24,Fri,evening,38,0,1142,,pizza,90,31,31\n2026-11-24,Fri,evening,38,0,1142,,popcorn,60,34,34\n2026-11-24,Fri,evening,38,0,1142,,ice_cream,70,82,82\n2026-11-25,Sat,lunch,36,0,1673,,momos,80,77,71\n2026-11-25,Sat,lunch,36,0,1673,,bubble_tea,120,53,53\n2026-11-25,Sat,lunch,36,0,1673,,pizza,90,87,87\n2026-11-25,Sat,lunch,36,0,1673,,popcorn,60,39,28\n2026-11-25,Sat,lunch,36,0,1673,,ice_cream,70,122,122\n2026-11-25,Sat,evening,36,0,1673,,momos,80,65,65\n2026-11-25,Sat,evening,36,0,1673,,bubble_tea,120,76,73\n2026-11-25,Sat,evening,36,0,1673,,pizza,90,59,59\n2026-11-25,Sat,evening,36,0,1673,,popcorn,60,60,60\n2026-11-25,Sat,evening,36,0,1673,,ice_cream,70,119,119\n2026-11-26,Sun,lunch,31,0,1619,,momos,80,94,51\n2026-11-26,Sun,lunch,31,0,1619,,bubble_tea,120,37,37\n2026-11-26,Sun,lunch,31,0,1619,,pizza,90,91,83\n2026-11-26,Sun,lunch,31,0,1619,,popcorn,60,42,41\n2026-11-26,Sun,lunch,31,0,1619,,ice_cream,70,94,59\n2026-11-26,Sun,evening,31,0,1619,,momos,80,101,101\n2026-11-26,Sun,evening,31,0,1619,,bubble_tea,120,68,43\n2026-11-26,Sun,evening,31,0,1619,,pizza,90,63,63\n2026-11-26,Sun,evening,31,0,1619,,popcorn,60,78,78\n2026-11-26,Sun,evening,31,0,1619,,ice_cream,70,123,123\n2026-11-27,Mon,lunch,29,0,1296,,momos,80,31,31\n2026-11-27,Mon,lunch,29,0,1296,,bubble_tea,120,24,21\n2026-11-27,Mon,lunch,29,0,1296,,pizza,90,34,20\n2026-11-27,Mon,lunch,29,0,1296,,popcorn,60,20,18\n2026-11-27,Mon,lunch,29,0,1296,,ice_cream,70,29,29\n2026-11-27,Mon,evening,29,0,1296,,momos,80,56,56\n2026-11-27,Mon,evening,29,0,1296,,bubble_tea,120,24,17\n2026-11-27,Mon,evening,29,0,1296,,pizza,90,29,14\n2026-11-27,Mon,evening,29,0,1296,,popcorn,60,32,25\n2026-11-27,Mon,evening,29,0,1296,,ice_cream,70,55,55\n2026-11-28,Tue,lunch,30,10,1366,,momos,80,71,71\n2026-11-28,Tue,lunch,30,10,1366,,bubble_tea,120,16,16\n2026-11-28,Tue,lunch,30,10,1366,,pizza,90,54,26\n2026-11-28,Tue,lunch,30,10,1366,,popcorn,60,21,21\n2026-11-28,Tue,lunch,30,10,1366,,ice_cream,70,29,23\n2026-11-28,Tue,evening,30,10,1366,,momos,80,52,49\n2026-11-28,Tue,evening,30,10,1366,,bubble_tea,120,21,20\n2026-11-28,Tue,evening,30,10,1366,,pizza,90,41,20\n2026-11-28,Tue,evening,30,10,1366,,popcorn,60,55,55\n2026-11-28,Tue,evening,30,10,1366,,ice_cream,70,32,5\n2026-11-29,Wed,lunch,26,0,1430,DJ night,momos,80,46,46\n2026-11-29,Wed,lunch,26,0,1430,DJ night,bubble_tea,120,23,23\n2026-11-29,Wed,lunch,26,0,1430,DJ night,pizza,90,25,25\n2026-11-29,Wed,lunch,26,0,1430,DJ night,popcorn,60,24,24\n2026-11-29,Wed,lunch,26,0,1430,DJ night,ice_cream,70,34,27\n2026-11-29,Wed,evening,26,0,1430,DJ night,momos,80,49,49\n2026-11-29,Wed,evening,26,0,1430,DJ night,bubble_tea,120,37,37\n2026-11-29,Wed,evening,26,0,1430,DJ night,pizza,90,28,28\n2026-11-29,Wed,evening,26,0,1430,DJ night,popcorn,60,46,27\n2026-11-29,Wed,evening,26,0,1430,DJ night,ice_cream,70,43,43",
+  "upcoming_csv": "date,day,slot,temp_c,rain_mm,attendance,event,item,price\n2026-11-30,Thu,lunch,26,0,1528,,momos,80\n2026-11-30,Thu,lunch,26,0,1528,,bubble_tea,120\n2026-11-30,Thu,lunch,26,0,1528,,pizza,90\n2026-11-30,Thu,lunch,26,0,1528,,popcorn,60\n2026-11-30,Thu,lunch,26,0,1528,,ice_cream,70\n2026-11-30,Thu,evening,26,0,1528,,momos,80\n2026-11-30,Thu,evening,26,0,1528,,bubble_tea,120\n2026-11-30,Thu,evening,26,0,1528,,pizza,90\n2026-11-30,Thu,evening,26,0,1528,,popcorn,60\n2026-11-30,Thu,evening,26,0,1528,,ice_cream,70\n2026-12-01,Fri,lunch,26,0,1552,Sports final,momos,80\n2026-12-01,Fri,lunch,26,0,1552,Sports final,bubble_tea,120\n2026-12-01,Fri,lunch,26,0,1552,Sports final,pizza,90\n2026-12-01,Fri,lunch,26,0,1552,Sports final,popcorn,60\n2026-12-01,Fri,lunch,26,0,1552,Sports final,ice_cream,70\n2026-12-01,Fri,evening,26,0,1552,Sports final,momos,80\n2026-12-01,Fri,evening,26,0,1552,Sports final,bubble_tea,120\n2026-12-01,Fri,evening,26,0,1552,Sports final,pizza,90\n2026-12-01,Fri,evening,26,0,1552,Sports final,popcorn,60\n2026-12-01,Fri,evening,26,0,1552,Sports final,ice_cream,70\n2026-12-02,Sat,lunch,27,0,1894,,momos,80\n2026-12-02,Sat,lunch,27,0,1894,,bubble_tea,120\n2026-12-02,Sat,lunch,27,0,1894,,pizza,90\n2026-12-02,Sat,lunch,27,0,1894,,popcorn,60\n2026-12-02,Sat,lunch,27,0,1894,,ice_cream,70\n2026-12-02,Sat,evening,27,0,1894,,momos,80\n2026-12-02,Sat,evening,27,0,1894,,bubble_tea,120\n2026-12-02,Sat,evening,27,0,1894,,pizza,90\n2026-12-02,Sat,evening,27,0,1894,,popcorn,60\n2026-12-02,Sat,evening,27,0,1894,,ice_cream,70\n2026-12-03,Sun,lunch,26,0,1760,DJ night,momos,80\n2026-12-03,Sun,lunch,26,0,1760,DJ night,bubble_tea,120\n2026-12-03,Sun,lunch,26,0,1760,DJ night,pizza,90\n2026-12-03,Sun,lunch,26,0,1760,DJ night,popcorn,60\n2026-12-03,Sun,lunch,26,0,1760,DJ night,ice_cream,70\n2026-12-03,Sun,evening,26,0,1760,DJ night,momos,80\n2026-12-03,Sun,evening,26,0,1760,DJ night,bubble_tea,120\n2026-12-03,Sun,evening,26,0,1760,DJ night,pizza,90\n2026-12-03,Sun,evening,26,0,1760,DJ night,popcorn,60\n2026-12-03,Sun,evening,26,0,1760,DJ night,ice_cream,70\n2026-12-04,Mon,lunch,25,0,1520,Sports final,momos,80\n2026-12-04,Mon,lunch,25,0,1520,Sports final,bubble_tea,120\n2026-12-04,Mon,lunch,25,0,1520,Sports final,pizza,90\n2026-12-04,Mon,lunch,25,0,1520,Sports final,popcorn,60\n2026-12-04,Mon,lunch,25,0,1520,Sports final,ice_cream,70\n2026-12-04,Mon,evening,25,0,1520,Sports final,momos,80\n2026-12-04,Mon,evening,25,0,1520,Sports final,bubble_tea,120\n2026-12-04,Mon,evening,25,0,1520,Sports final,pizza,90\n2026-12-04,Mon,evening,25,0,1520,Sports final,popcorn,60\n2026-12-04,Mon,evening,25,0,1520,Sports final,ice_cream,70\n2026-12-05,Tue,lunch,31,0,1487,DJ night,momos,80\n2026-12-05,Tue,lunch,31,0,1487,DJ night,bubble_tea,120\n2026-12-05,Tue,lunch,31,0,1487,DJ night,pizza,63\n2026-12-05,Tue,lunch,31,0,1487,DJ night,popcorn,60\n2026-12-05,Tue,lunch,31,0,1487,DJ night,ice_cream,70\n2026-12-05,Tue,evening,31,0,1487,DJ night,momos,80\n2026-12-05,Tue,evening,31,0,1487,DJ night,bubble_tea,120\n2026-12-05,Tue,evening,31,0,1487,DJ night,pizza,63\n2026-12-05,Tue,evening,31,0,1487,DJ night,popcorn,60\n2026-12-05,Tue,evening,31,0,1487,DJ night,ice_cream,70\n2026-12-06,Wed,lunch,31,0,1541,Cultural fest,momos,80\n2026-12-06,Wed,lunch,31,0,1541,Cultural fest,bubble_tea,120\n2026-12-06,Wed,lunch,31,0,1541,Cultural fest,pizza,90\n2026-12-06,Wed,lunch,31,0,1541,Cultural fest,popcorn,60\n2026-12-06,Wed,lunch,31,0,1541,Cultural fest,ice_cream,70\n2026-12-06,Wed,evening,31,0,1541,Cultural fest,momos,80\n2026-12-06,Wed,evening,31,0,1541,Cultural fest,bubble_tea,120\n2026-12-06,Wed,evening,31,0,1541,Cultural fest,pizza,90\n2026-12-06,Wed,evening,31,0,1541,Cultural fest,popcorn,60\n2026-12-06,Wed,evening,31,0,1541,Cultural fest,ice_cream,70",
+  "items_csv": "item,label,price,unit_cost,leftover_value,prep_minutes\nmomos,Momos (plate),80,45,0,2\nbubble_tea,Bubble tea,120,25,0,1.5\npizza,Pizza slice,90,58,0,3\npopcorn,Popcorn (tub),60,12,9,0.5\nice_cream,Ice cream (cup),70,28,18,0.5",
+  "starter_plan_csv": "date,slot,item,quantity\n2026-11-30,lunch,momos,30\n2026-11-30,lunch,bubble_tea,23\n2026-11-30,lunch,pizza,23\n2026-11-30,lunch,popcorn,16\n2026-11-30,lunch,ice_cream,34\n2026-11-30,evening,momos,30\n2026-11-30,evening,bubble_tea,29\n2026-11-30,evening,pizza,23\n2026-11-30,evening,popcorn,24\n2026-11-30,evening,ice_cream,34\n2026-12-01,lunch,momos,43\n2026-12-01,lunch,bubble_tea,32\n2026-12-01,lunch,pizza,40\n2026-12-01,lunch,popcorn,22\n2026-12-01,lunch,ice_cream,52\n2026-12-01,evening,momos,43\n2026-12-01,evening,bubble_tea,37\n2026-12-01,evening,pizza,45\n2026-12-01,evening,popcorn,53\n2026-12-01,evening,ice_cream,61\n2026-12-02,lunch,momos,88\n2026-12-02,lunch,bubble_tea,30\n2026-12-02,lunch,pizza,75\n2026-12-02,lunch,popcorn,44\n2026-12-02,lunch,ice_cream,53\n2026-12-02,evening,momos,86\n2026-12-02,evening,bubble_tea,56\n2026-12-02,evening,pizza,66\n2026-12-02,evening,popcorn,69\n2026-12-02,evening,ice_cream,69\n2026-12-03,lunch,momos,54\n2026-12-03,lunch,bubble_tea,35\n2026-12-03,lunch,pizza,62\n2026-12-03,lunch,popcorn,32\n2026-12-03,lunch,ice_cream,49\n2026-12-03,evening,momos,79\n2026-12-03,evening,bubble_tea,42\n2026-12-03,evening,pizza,48\n2026-12-03,evening,popcorn,69\n2026-12-03,evening,ice_cream,91\n2026-12-04,lunch,momos,32\n2026-12-04,lunch,bubble_tea,19\n2026-12-04,lunch,pizza,26\n2026-12-04,lunch,popcorn,19\n2026-12-04,lunch,ice_cream,27\n2026-12-04,evening,momos,43\n2026-12-04,evening,bubble_tea,26\n2026-12-04,evening,pizza,23\n2026-12-04,evening,popcorn,30\n2026-12-04,evening,ice_cream,35\n2026-12-05,lunch,momos,41\n2026-12-05,lunch,bubble_tea,13\n2026-12-05,lunch,pizza,28\n2026-12-05,lunch,popcorn,13\n2026-12-05,lunch,ice_cream,28\n2026-12-05,evening,momos,27\n2026-12-05,evening,bubble_tea,20\n2026-12-05,evening,pizza,23\n2026-12-05,evening,popcorn,36\n2026-12-05,evening,ice_cream,27\n2026-12-06,lunch,momos,27\n2026-12-06,lunch,bubble_tea,28\n2026-12-06,lunch,pizza,36\n2026-12-06,lunch,popcorn,19\n2026-12-06,lunch,ice_cream,33\n2026-12-06,evening,momos,29\n2026-12-06,evening,bubble_tea,39\n2026-12-06,evening,pizza,30\n2026-12-06,evening,popcorn,23\n2026-12-06,evening,ice_cream,53"
+ },
+ "rows": 70
+}
