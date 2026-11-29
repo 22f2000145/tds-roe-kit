@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild README_TDS_ROE.md = AGENTS.md + docs/DETAILS.md + the full source of every script.
+"""Rebuild docs/ALL_IN_ONE.md = AGENTS.md + docs/DETAILS.md + the full source of every script.
 One self-contained file: paste it into ANY chat AI (Gemini web, ChatGPT, ...) or rebuild the kit from it.
 Run after every change:  python3 build_readme.py"""
 import os
@@ -17,5 +17,5 @@ out = ["# TDS ROE maze kit: everything in one file\n",
        "\n---\n# Part C: source files\n"]
 for f in SRC:
     out += [f"### `{f}`\n", f"```{LANG.get(os.path.splitext(f)[1], '')}", open(f"{R}/{f}").read().rstrip("\n"), "```\n"]
-open(f"{R}/README_TDS_ROE.md", "w").write("\n".join(out))
-print("README_TDS_ROE.md", sum(len(x) for x in out), "chars")
+open(f"{R}/docs/ALL_IN_ONE.md", "w").write("\n".join(out))
+print("docs/ALL_IN_ONE.md", sum(len(x) for x in out), "chars")
