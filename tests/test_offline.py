@@ -27,6 +27,14 @@ eq("sha", solve("What are the first 8 characters of the SHA-256 hash (in hex) of
 eq("caesar", solve('The whiteboard says "dwwdfn dw gdzq". The letters moved 3 places forward. What did it say before?'), "attack at dawn")
 eq("unknown -> None", solve("Something brand new nobody has seen"), None)
 
+# --- Observatory decoding (format from maze.js: base64(JSON))
+import obs, base64 as _b
+enc = lambda v: _b.b64encode(json.dumps(v).encode()).decode()
+eq("obs decode list", obs.decode(enc([1001, 1033.5, 998])), [1001, 1033.5, 998])
+eq("obs decode text", obs.decode(enc("ORION-42")), "ORION-42")
+eq("obs family", [obs.family(x) for x in ("obs-peak", "obs-trace-2", "obsolete", "logs")], ["peak", "trace", None, None])
+eq("obs fmt", (obs.fmt(1013.0), obs.fmt(7.5)), ("1013", "7.5"))
+
 # --- API desk rules: replay the practice stream, must never crash
 st = {}; n = err = 0
 for l in open(os.path.join(ROOT, "samples/stream_practice.jsonl")):
@@ -37,6 +45,10 @@ eq(f"rules replay ({n} msgs)", err, 0)
 eq("rules duplicate", rules.handle({"id": "x1", "price": 100, "quantity": 2}, 1, {}), {"id": "x1", "total": 200})
 s2 = {}; rules.handle({"id": "a", "price": 100, "quantity": 1}, 1, s2)
 eq("rules refund too large", rules.handle({"id": "r", "type": "refund", "order_id": "a", "amount": 999}, 2, s2).get("error"), "REFUND_TOO_LARGE")
+s3 = {}; rules.handle({"notice": 'Loyalty points: every purchase reply now also has "points": one point for every full ₹50 of the final total (total in paise ÷ 5000, rounded down).', "effective_from": 5}, 4, s3)
+eq("rules points", rules.handle({"id": "p", "price": 9999, "quantity": 1}, 6, s3).get("points"), 1)
+s4 = {}; rules.handle({"notice": "Merch lines get 12% tax: line total × 112 / 100, before the coupon."}, 1, s4)
+eq("rules merch tax", rules.handle({"id": "m", "items": [{"unit_price": 100, "qty": 1, "category": "merch"}]}, 2, s4)["total"], 112)
 eq("rules invalid", rules.handle({"id": "b", "price": 100, "quantity": 0}, 3, s2).get("error"), "INVALID")
 
 # --- Food stall model on the saved practice level

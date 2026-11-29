@@ -51,6 +51,14 @@ def look():
 
 def go(x, y, timeout=90):
     r = act({"t": "travel", "x": int(x), "y": int(y)})
+    for _ in range(3):                                  # frozen by a trap / meeting: use a skip item or wait it out
+        txt = json.dumps(r).lower()
+        if "arrives_at" in r or not any(w in txt for w in ("move again", "frozen", "trap", "wait")): break
+        inv = (look().get("you") or {}).get("inventory") or {}
+        if any(k.startswith("skip") for k in inv): print("trap: using skip item"); act({"t": "use", "perk": next(k for k in inv if k.startswith("skip"))})
+        else:
+            until = r.get("until") or 0; w = max(1, min(30, (until / 1000 - time.time()) if until else 10)); print(f"trap: waiting {w:.0f}s"); time.sleep(w)
+        r = act({"t": "travel", "x": int(x), "y": int(y)})
     if "arrives_at" not in r:
         print("travel failed:", r)
         if "unexplored" in json.dumps(r): print("-> tile not seen yet: python3 explore.py", x, y)
@@ -62,6 +70,10 @@ def go(x, y, timeout=90):
         you = l.get("you") or {}
         if not you.get("moving", False):
             return l
+        if not os.environ.get("ROE_NO_OBS_GUARD") and (l.get("region") or {}).get("type") == "observatory" \
+                and not os.path.exists(os.path.join(KIT, "obs_answers.json")):
+            act({"t": "travel", "x": you.get("x"), "y": you.get("y")})
+            print("!!! Stopped inside the OBSERVATORY (one-way room). Run:  python3 obs.py auto"); return look()
     print("still moving after", timeout, "s"); return look()
 
 
@@ -211,6 +223,8 @@ def answer(spot, a, info=None):
 
 
 def auto(spot):
+    if spot.startswith("obs-"):
+        import obs; obs.answer(); return
     e = act({"t": "examine"}); s = e.get("spot") or {}
     p = s.get("prompt") or ""
     if not p: print("Nothing to examine here (stand ON the spot?):", e); return

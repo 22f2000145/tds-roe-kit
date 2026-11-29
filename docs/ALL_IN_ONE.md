@@ -38,6 +38,7 @@ EOT
 . ./env.sh
 rm -f wslog.jsonl regions_full.json map_cache.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
 bash doctor.sh && python3 maze.py look
+python3 recon.py | head -40      # what the maze code can do TODAY: spot types, labs, hidden-data tricks, one-way texts
 ```
 Every new shell needs `. ./env.sh` again (or prefix commands with `. ./env.sh &&`).
 
@@ -94,6 +95,18 @@ tail -5 service_log.jsonl                                # what the checker actu
 ```
 If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itself dies, the URL changes and the desk stays locked to the old one: try `verify` with the new URL anyway, else skip the desk.
 
+## 4b. Special rooms and irreversible mechanics (check BEFORE walking in)
+| sign | what | handled by |
+|---|---|---|
+| Observatory / ◉ console | **one-way**: the door locks behind you; 5 debrief desks next door ask about hidden values | automatic (`obs.py auto`), section 7b |
+| `!` trap | freezes you for some seconds | `maze.go` uses a `skip` item or waits; explore avoids `!` tiles |
+| `⇧` lift / exit | teleports (e.g. back to the Atrium) | use it to leave dead ends |
+| `L` locked door | needs a key item (Locksmith gives `key:archive`) | walk into it with the key |
+| `C` team door, group tables | need 2–3 real students | student only |
+| `$` gift, `%` dice, `♥` donation, trades, Google re-sign-in | student's choice | student only |
+Rule for anything NEW: run `python3 recon.py`, then `grep -n "<type>" recon/maze.js` to read how the page treats it **before** stepping in.
+If a message says "cannot go back", "door closed" or "only once", stop and capture everything you can (examine, inspect, link) first.
+
 ## 5. Unknown desk or task kind (edge-case procedure)
 1. `maze.py ex` (full prompt, kind, policy, tries, client_check). Kinds: `s` server, `c` client (needs client_ok, `maze.py` adds it), `x` external/lab, `e` exam website.
 2. Lab/external: `maze.py link SPOT` then `lab.py <lab> t_<lab> probe` (fields + actions). The lab page is `https://tds-network-games.sanand.workers.dev/maze/lab/<lab>.html`. Its source shows the exact API calls (`curl` it).
@@ -123,11 +136,11 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 - Kill by PID only. `while pgrep -f x` can match itself.
 
 ## 7b. Lessons from practice-v4 (29 Nov, 4 → 110 marks in one run)
-- **Observatory (one-way room):** the first time you see the room "Observatory", STOP on the `obs-obs` spot ("Observatory console")
-  → `python3 obs.py` (links it, prints headers/console/hidden values, saves to obs/) → the student ALSO opens the printed URL **with F12 open (Console + Network tabs)** and notes: the 30 readings
-  (highest), the pressure in hPa, the calibration number (console log), the hidden crew code (page source/DOM), and the trace value
-  (an HTTP **response header** in the Network tab). The door locks once you leave. The 5 `obs-*` debrief desks (2 tries each) are
-  in the Debrief Room next door. Then take the lift `⇧` back to the Atrium. Don't let explore.py walk through it.
+- **Observatory (one-way room) is AUTOMATIC now:** `explore.py` and `maze.py go` stop the moment the Observatory or its console ◉ is seen
+  and run `obs.py auto`: walk onto the console → examine → decode the hidden values (base64 JSON in the spot: `stream` readings → max,
+  `display` → hPa, `trace` → console.info calibration, `skin` → hidden crew code) → GET `/maze/api/w/<world>/console` for the response-header
+  trace → save `obs_answers.json` → walk out to the Debrief Room → answer all 5 `obs-*` desks (2 tries each; second candidate on a miss).
+  By hand: `python3 obs.py capture` (inside), then `python3 obs.py answer` (in the debrief room). Lift `⇧` goes back to the Atrium.
 - **Forensics desks:** first `python3 maze.py raw '{"t":"begin","spot":"<id>"}'`, then read the questions with `maze.py ex`.
   L1 = signs/rooms (recorder), L2 = `inspect` facts in named rooms (go there), L3 = announcements/CO₂/chai price (recorder). 12 marks went 3/3 each.
 - **API desk:** never `link` a second stream desk during the attempt (the old ticket stops scoring). stream_client now reloads the ticket file.
@@ -142,7 +155,7 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 - `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
 
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
 
 
 ---
@@ -448,6 +461,14 @@ def look():
 
 def go(x, y, timeout=90):
     r = act({"t": "travel", "x": int(x), "y": int(y)})
+    for _ in range(3):                                  # frozen by a trap / meeting: use a skip item or wait it out
+        txt = json.dumps(r).lower()
+        if "arrives_at" in r or not any(w in txt for w in ("move again", "frozen", "trap", "wait")): break
+        inv = (look().get("you") or {}).get("inventory") or {}
+        if any(k.startswith("skip") for k in inv): print("trap: using skip item"); act({"t": "use", "perk": next(k for k in inv if k.startswith("skip"))})
+        else:
+            until = r.get("until") or 0; w = max(1, min(30, (until / 1000 - time.time()) if until else 10)); print(f"trap: waiting {w:.0f}s"); time.sleep(w)
+        r = act({"t": "travel", "x": int(x), "y": int(y)})
     if "arrives_at" not in r:
         print("travel failed:", r)
         if "unexplored" in json.dumps(r): print("-> tile not seen yet: python3 explore.py", x, y)
@@ -459,6 +480,10 @@ def go(x, y, timeout=90):
         you = l.get("you") or {}
         if not you.get("moving", False):
             return l
+        if not os.environ.get("ROE_NO_OBS_GUARD") and (l.get("region") or {}).get("type") == "observatory" \
+                and not os.path.exists(os.path.join(KIT, "obs_answers.json")):
+            act({"t": "travel", "x": you.get("x"), "y": you.get("y")})
+            print("!!! Stopped inside the OBSERVATORY (one-way room). Run:  python3 obs.py auto"); return look()
     print("still moving after", timeout, "s"); return look()
 
 
@@ -608,6 +633,8 @@ def answer(spot, a, info=None):
 
 
 def auto(spot):
+    if spot.startswith("obs-"):
+        import obs; obs.answer(); return
     e = act({"t": "examine"}); s = e.get("spot") or {}
     p = s.get("prompt") or ""
     if not p: print("Nothing to examine here (stand ON the spot?):", e); return
@@ -722,63 +749,182 @@ elif a[0] == "pkg":
 
 ```python
 #!/usr/bin/env python3
-"""Observatory console capture (one-way room: do this BEFORE leaving the Observatory).
-Stand on the console spot (label "Observatory console", id like obs-obs), then:
-  python3 obs.py [SPOT]        (default SPOT = obs-obs)
-It links the spot, saves the console page + every script and API it calls into obs/, prints ALL response headers
-(the trace value is in a header), console.log lines in the scripts (calibration), hidden elements (crew code),
-and any numbers series (readings / pressure). Also give the URL to the student to open with F12 (Console + Network) as backup."""
-import sys, os, re, json, urllib.request
-from urllib.parse import urljoin
-from common import BASE, UA, KIT
+"""Observatory auto-solver. The Observatory is a ONE-WAY room: its door locks once you leave it, so capture first.
+How the page hides the values (read from maze.js observeView/startObserve, 29 Nov):
+  console spot (type "observe", glyph ◉) fields, each base64(JSON) -> decode = JSON.parse(utf8(atob(b))):
+    stream -> list of readings shown one per second   => obs-peak     = max(readings)
+    display (plain text on screen)                    => obs-pressure = the hPa number
+    trace  -> printed with console.info("[observatory]", ...) => obs-calib = that number
+    skin   -> hidden attribute/element/HTML comment   => obs-crew     = that text
+    header -> page fetches GET /maze/api/w/<world>/console => obs-trace = a value in a RESPONSE HEADER
+Usage:
+  python3 obs.py capture     -> walk onto the console (if seen), read + decode everything, save obs_answers.json
+  python3 obs.py answer      -> walk to every obs-* debrief desk you can see and answer it from obs_answers.json
+  python3 obs.py auto        -> capture, then leave into the debrief room and answer (what explore.py calls)
+  python3 obs.py show        -> print the saved answers
+Each debrief desk has 2 tries: if the first answer is wrong the script tries the next candidate, then stops."""
+import sys, os, re, json, base64, time
+from common import BASE, KIT, http, UA, dump
 import maze
 
-spot = sys.argv[1] if len(sys.argv) > 1 else "obs-obs"
-tk = maze.link(spot)
-url = tk.get("url") or ""
-if not url: sys.exit("no url: are you standing ON the console?")
-full = url if url.startswith("http") else BASE + url
-ticket = tk.get("ticket") or ""
-print("\nOPEN IN BROWSER (F12 open first):", full, "\n")
-out = os.path.join(KIT, "obs"); os.makedirs(out, exist_ok=True)
+ANS = os.path.join(KIT, "obs_answers.json")
 
 
-def get(u, method="GET", body=None):
-    h = {"User-Agent": UA}
-    if ticket: h["Authorization"] = "Bearer " + ticket
-    data = None
-    if body is not None: data = json.dumps(body).encode(); h["Content-Type"] = "application/json"
+def decode(b):
+    if b is None: return None
+    if not isinstance(b, str): return b
+    try: return json.loads(base64.b64decode(b + "=" * (-len(b) % 4)).decode("utf-8"))
+    except Exception:
+        try: return base64.b64decode(b + "=" * (-len(b) % 4)).decode("utf-8", "replace")
+        except Exception: return b
+
+
+def nums(x):
+    return [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", json.dumps(x) if not isinstance(x, str) else x)]
+
+
+def fmt(v):
+    v = float(v); return str(int(v)) if v == int(v) else str(v)
+
+
+def console_spot():
+    l = maze.look()
+    for s in l.get("known_spots", []):
+        if s.get("type") == "observe" or "console" in str(s.get("label", "")).lower() and "obs" in str(s.get("id", "")):
+            return s, l
+    return None, l
+
+
+def capture():
+    s, l = console_spot()
+    if not s: print("no Observatory console seen yet (look for ◉ / type observe)"); return None
+    you = l.get("you") or {}
+    if (you.get("x"), you.get("y")) != (s["x"], s["y"]):
+        print("walking onto the console", s["id"], (s["x"], s["y"]))
+        os.environ["ROE_NO_OBS_GUARD"] = "1"; maze.go(s["x"], s["y"]); os.environ.pop("ROE_NO_OBS_GUARD", None)
+    e = maze.act({"t": "examine"}); sp = e.get("spot") or (maze.look().get("here") or {})
+    if sp.get("type") != "observe": print("not on the console? examine gave:", json.dumps(e)[:400]); return None
+    json.dump(sp, open(os.path.join(KIT, "obs_raw.json"), "w"), indent=1)
+    out = {"world": maze.WORLD, "spot": sp.get("id"), "raw_keys": list(sp)}
+    xs = decode(sp.get("stream"))
+    if isinstance(xs, dict): xs = xs.get("readings") or xs.get("values") or list(xs.values())
+    if xs is not None:
+        vals = nums(xs); out["readings"] = vals; out["peak"] = [fmt(max(vals))] if vals else []
+    disp = sp.get("display") or ""
+    out["display"] = disp
+    m = re.search(r"(-?\d+(?:\.\d+)?)\s*hPa", disp) or re.search(r"(-?\d+(?:\.\d+)?)", disp)
+    out["pressure"] = [fmt(m.group(1))] if m else []
+    calib = decode(sp.get("trace")); out["calib_raw"] = calib
+    cn = nums(calib) if calib is not None else []
+    out["calib"] = [fmt(cn[0])] + ([str(calib)] if not isinstance(calib, (int, float)) else []) if cn else ([str(calib)] if calib is not None else [])
+    crew = decode(sp.get("skin")); out["crew_raw"] = crew
+    out["crew"] = [str(crew).strip()] if crew is not None else []
+    if isinstance(crew, str):
+        m2 = re.findall(r"[A-Za-z]+-\d+|[A-Z0-9]{4,}", crew)
+        out["crew"] += [x for x in m2 if x != crew.strip()]
+    # the trace header: fetch exactly what the page fetches and keep every non-standard header
+    hdrs = {}
     try:
-        r = urllib.request.urlopen(urllib.request.Request(u, data=data, headers=h, method=method), timeout=20)
-        return r.status, dict(r.headers), r.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers), (e.read() or b"").decode("utf-8", "replace")
+        import urllib.request
+        req = urllib.request.Request(f"{BASE}/maze/api/w/{maze.WORLD}/console", headers={"User-Agent": UA, "Authorization": "Bearer " + maze.TOK})
+        try: r = urllib.request.urlopen(req, timeout=20); hdrs = dict(r.headers); body = r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as he: hdrs = dict(he.headers); body = (he.read() or b"").decode("utf-8", "replace")
+    except Exception as ex: body = f"fetch failed: {ex}"
+    std = {"date", "content-type", "content-length", "connection", "server", "cf-ray", "alt-svc", "vary", "nel", "report-to",
+           "access-control-allow-origin", "access-control-allow-headers", "access-control-allow-methods", "cache-control",
+           "content-encoding", "transfer-encoding", "access-control-expose-headers", "cf-cache-status", "strict-transport-security"}
+    extra = {k: v for k, v in hdrs.items() if k.lower() not in std}
+    out["console_headers"] = extra; out["console_body"] = body[:2000]
+    pref = sorted(extra.items(), key=lambda kv: (0 if "trace" in kv[0].lower() else 1 if kv[0].lower().startswith("x-") else 2))
+    out["trace"] = [v for _, v in pref]
+    json.dump(out, open(ANS, "w"), indent=1)
+    show(out); return out
 
 
-def show(name, st, hdr, body):
-    open(os.path.join(out, re.sub(r"[^\w.-]", "_", name)[:80] + ".txt"), "w").write(json.dumps(hdr, indent=1) + "\n\n" + body)
-    print(f"=== {name}  HTTP {st}")
-    for k, v in hdr.items():
-        if k.lower() not in ("date", "content-length", "connection", "server", "cf-ray", "alt-svc", "vary", "nel", "report-to"):
-            print(f"   header {k}: {v}")
-    for m in re.findall(r"console\.(?:log|info|warn|debug)\(([^;]{0,200})\)", body): print("   console:", m)
-    for m in re.findall(r"<[^>]*(?:hidden|display:\s*none|visibility:\s*hidden|data-[\w-]+=)[^>]*>[^<]{0,120}", body): print("   hidden:", m[:220])
-    for m in re.findall(r"<!--(.{0,200}?)-->", body, re.S): print("   comment:", m.strip())
+def show(out=None):
+    out = out or json.load(open(ANS))
+    print("OBSERVATORY ANSWERS (saved to obs_answers.json):")
+    for k in ("peak", "pressure", "calib", "crew", "trace"): print(f"  obs-{k:9} -> {out.get(k)}")
+    print("  display:", out.get("display")); print("  console headers:", out.get("console_headers"))
 
 
-page = full.split("#")[0]
-st, hdr, html = get(page); show("page", st, hdr, html)
-srcs = re.findall(r'<script[^>]+src="([^"]+)"', html)
-inline = "\n".join(re.findall(r"<script[^>]*>(.*?)</script>", html, re.S))
-for s in srcs:
-    st2, h2, js = get(urljoin(page, s)); show("script " + s, st2, h2, js); inline += "\n" + js
-apis = sorted(set(re.findall(r"""["'`](/maze/api/[^"'`$?\s]+)""", inline)))
-print("\nAPI paths seen in the page:", apis)
-for a in apis:
-    for meth, body in (("GET", None), ("POST", {"ticket": ticket})):
-        st3, h3, b3 = get(BASE + a + (f"?ticket={ticket}" if meth == "GET" else ""), meth, body)
-        if st3 < 400: show(f"{meth} {a}", st3, h3, b3[:20000]); print("   body:", b3[:1500]); break
-print("\nSaved everything in", out, "- grep it:  grep -ri 'trace\\|crew\\|calib\\|hpa\\|pressure' obs/")
+KEYMAP = {"obs-peak": "peak", "obs-pressure": "pressure", "obs-calib": "calib", "obs-crew": "crew", "obs-trace": "trace"}
+
+
+def family(sid):
+    for k in KEYMAP:
+        if sid == k or sid.startswith(k + "-"): return KEYMAP[k]
+    return None
+
+
+def answer():
+    if not os.path.exists(ANS): print("no obs_answers.json: run capture while inside the Observatory"); return
+    out = json.load(open(ANS)); l = maze.look()
+    desks = [s for s in l.get("known_spots", []) if family(str(s.get("id"))) and s.get("status") != "solved"]
+    if not desks: print("no unsolved obs-* desks visible: explore the Debrief room next to the Observatory"); return
+    for d in desks:
+        key = family(d["id"]); cands = [c for c in out.get(key, []) if str(c).strip()]
+        if not cands: print("no value for", d["id"], "- check obs_raw.json by hand"); continue
+        maze.go(d["x"], d["y"])
+        for c in cands[:2]:                       # 2 tries per desk
+            r = maze.act({"t": "answer", "spot": d["id"], "answer": str(c)})
+            msg = r.get("message") or r; print(d["id"], repr(c), "->", msg)
+            if "Correct" in str(msg) or r.get("ok") or r.get("correct"): break
+
+
+def auto_flow():
+    out = capture()
+    if not out:
+        print("console not reachable yet: walk onto ◉ and run  python3 obs.py auto"); return False
+    print("\ncaptured. Walking out to the debrief desks...")
+    os.environ["ROE_NO_OBS_GUARD"] = "1"
+    for _ in range(3):
+        if any(family(str(s.get("id"))) for s in maze.look().get("known_spots", [])): break
+        import explore; explore.sweep(2)
+    answer(); return True
+
+
+if __name__ == "__main__":
+    c = sys.argv[1] if len(sys.argv) > 1 else "auto"
+    if c == "capture": capture()
+    elif c == "answer": answer()
+    elif c == "show": show()
+    elif c == "auto": auto_flow()
+```
+
+### `recon.py`
+
+```python
+#!/usr/bin/env python3
+"""Recon of the maze's own front-end code (public, no token). Run at minute 0 of the exam, and whenever something is unclear:
+  python3 recon.py           -> spot types/glyphs, lab desks that exist, hidden-data tricks, one-way / warning texts
+Saves the code to recon/ so an agent can grep it:  grep -n "observe" recon/maze.js
+Why: in practice the Observatory was one-way and its values were hidden in page data. maze.js showed exactly where."""
+import os, re, urllib.request
+from common import BASE, UA, KIT
+D = os.path.join(KIT, "recon"); os.makedirs(D, exist_ok=True)
+def get(p):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(BASE + p, headers={"User-Agent": UA}), timeout=20)
+        return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e: return e.code, ""
+    except Exception: return 0, ""
+st, js = get("/maze/maze.js"); open(os.path.join(D, "maze.js"), "w").write(js)
+print("maze.js", st, len(js), "chars")
+g = re.search(r"const GLYPH = \{([^}]*)\}", js); print("\nSPOT TYPES (glyph):", g.group(1) if g else "?")
+types = sorted(set(re.findall(r's\.type === "([a-z_-]+)"', js))); print("types handled by the page:", types)
+print("\nHIDDEN-DATA tricks in the page (things not shown on screen):")
+for pat in (r"console\.(?:info|log|warn)\([^)]{0,120}\)", r"createComment\([^)]{0,120}\)", r"hidden[^>]{0,80}>", r"dataset\.\w+ = [^;]{0,80}", r"fetch\(`[^`]{0,120}`"):
+    for m in sorted(set(re.findall(pat, js))): print("  ", m[:160])
+print("\nWARNINGS / one-way / irreversible texts:")
+for m in sorted(set(re.findall(r'[^"`]{0,80}(?:cannot go back|one-way|closed behind|only once|cannot undo|locks|irreversible|no way back)[^"`]{0,80}', js, re.I))): print("  ", m.strip()[:200])
+print("\nLAB DESKS (lab pages that exist):")
+names = sorted(set(re.findall(r"/maze/lab/([a-z0-9_-]+)(?:\.html)?", js)) | {"forecast", "stream", "bugs", "incident", "deploy", "service", "jigsaw", "ops", "data", "ml", "llm", "sql", "scrape", "viz"})
+for n in names:
+    c, html = get(f"/maze/lab/{n}.html")
+    if c and c < 400 and html:
+        open(os.path.join(D, f"lab_{n}.html"), "w").write(html)
+        t = re.search(r'title: "([^"]+)"', html); print(f"   {n:10} {t.group(1) if t else ''}")
 ```
 
 ### `explore.py`
@@ -794,7 +940,7 @@ import sys, json, time, os
 from maze import act, go, look, MAPF, WORLD
 from common import KIT
 
-BLOCK = set("#LC ")          # not walkable for us (L needs a key, C needs a partner)
+BLOCK = set("#LC !")         # not walkable for us (L needs a key, C needs a partner, ! is a trap)
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -818,13 +964,35 @@ def step_to(p, bad):
     t0 = time.time()
     while time.time() - t0 < 60:
         time.sleep(0.9)
-        if not (look().get("you") or {}).get("moving"): break
+        l = look(); you = l.get("you") or {}
+        if not you.get("moving"): break
+        if _obs_pending(l):                       # passing through the Observatory: stop right here
+            act({"t": "travel", "x": you.get("x"), "y": you.get("y")}); time.sleep(0.5); break
     return True
+
+
+def _obs_pending(l):
+    if os.environ.get("ROE_NO_OBS_GUARD"): return False
+    ans = os.path.join(KIT, "obs_answers.json")
+    if os.path.exists(ans) and json.load(open(ans)).get("world") == WORLD: return False
+    return any(s.get("type") == "observe" for s in l.get("known_spots", [])) or (l.get("region") or {}).get("type") == "observatory"
+
+
+def one_way_guard():
+    """Observatory = one-way room. The moment its console is visible, capture it BEFORE anything else moves us out."""
+    if os.environ.get("ROE_NO_OBS_GUARD"): return False
+    if _obs_pending(look()):
+        print("\n!!! OBSERVATORY FOUND (one-way room): capturing the console now (obs.py auto) !!!")
+        import obs
+        obs.auto_flow()
+        return True
+    return False
 
 
 def explore_to(gx, gy, maxhops=40):
     bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
     for _ in range(maxhops):
+        if one_way_guard(): break
         m = me(); t = tiles()
         if abs(m[0] - gx) + abs(m[1] - gy) <= 1: break
         if (gx, gy) in t and t[(gx, gy)] not in BLOCK and (gx, gy) not in bad:
@@ -840,6 +1008,7 @@ def explore_to(gx, gy, maxhops=40):
 def sweep(n=6):
     bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
     for _ in range(n):
+        if one_way_guard(): break
         m = me(); c = [p for p in frontier(tiles()) if p not in bad and p != m]
         if not c: print("map fully explored"); break
         t = tiles()
@@ -1615,6 +1784,14 @@ eq("sha", solve("What are the first 8 characters of the SHA-256 hash (in hex) of
 eq("caesar", solve('The whiteboard says "dwwdfn dw gdzq". The letters moved 3 places forward. What did it say before?'), "attack at dawn")
 eq("unknown -> None", solve("Something brand new nobody has seen"), None)
 
+# --- Observatory decoding (format from maze.js: base64(JSON))
+import obs, base64 as _b
+enc = lambda v: _b.b64encode(json.dumps(v).encode()).decode()
+eq("obs decode list", obs.decode(enc([1001, 1033.5, 998])), [1001, 1033.5, 998])
+eq("obs decode text", obs.decode(enc("ORION-42")), "ORION-42")
+eq("obs family", [obs.family(x) for x in ("obs-peak", "obs-trace-2", "obsolete", "logs")], ["peak", "trace", None, None])
+eq("obs fmt", (obs.fmt(1013.0), obs.fmt(7.5)), ("1013", "7.5"))
+
 # --- API desk rules: replay the practice stream, must never crash
 st = {}; n = err = 0
 for l in open(os.path.join(ROOT, "samples/stream_practice.jsonl")):
@@ -1625,6 +1802,10 @@ eq(f"rules replay ({n} msgs)", err, 0)
 eq("rules duplicate", rules.handle({"id": "x1", "price": 100, "quantity": 2}, 1, {}), {"id": "x1", "total": 200})
 s2 = {}; rules.handle({"id": "a", "price": 100, "quantity": 1}, 1, s2)
 eq("rules refund too large", rules.handle({"id": "r", "type": "refund", "order_id": "a", "amount": 999}, 2, s2).get("error"), "REFUND_TOO_LARGE")
+s3 = {}; rules.handle({"notice": 'Loyalty points: every purchase reply now also has "points": one point for every full ₹50 of the final total (total in paise ÷ 5000, rounded down).', "effective_from": 5}, 4, s3)
+eq("rules points", rules.handle({"id": "p", "price": 9999, "quantity": 1}, 6, s3).get("points"), 1)
+s4 = {}; rules.handle({"notice": "Merch lines get 12% tax: line total × 112 / 100, before the coupon."}, 1, s4)
+eq("rules merch tax", rules.handle({"id": "m", "items": [{"unit_price": 100, "qty": 1, "category": "merch"}]}, 2, s4)["total"], 112)
 eq("rules invalid", rules.handle({"id": "b", "price": 100, "quantity": 0}, 3, s2).get("error"), "INVALID")
 
 # --- Food stall model on the saved practice level
@@ -1674,4 +1855,8 @@ pages_url.txt
 serve.pid
 cloudflared.pid
 tests.json
+obs/
+obs_answers.json
+obs_raw.json
+recon/
 ```

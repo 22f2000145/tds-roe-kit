@@ -74,6 +74,7 @@ Then tell it: **"Read AGENTS.md. The ROE starts at 1 PM. Run doctor.sh and get r
 | Details of every lab and task kind | [`docs/DETAILS.md`](docs/DETAILS.md) |
 | Everything in one file (for chat-only AIs) | [`docs/ALL_IN_ONE.md`](docs/ALL_IN_ONE.md) |
 | Check that the setup works | `bash doctor.sh` |
+| See what today's maze can do (run at the start) | `python3 recon.py` |
 | Stop background jobs | `bash stop.sh all` |
 
 <details><summary>All scripts (the agent uses these; you don't need to open them)</summary>

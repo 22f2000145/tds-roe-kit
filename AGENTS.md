@@ -30,6 +30,7 @@ EOT
 . ./env.sh
 rm -f wslog.jsonl regions_full.json map_cache.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
 bash doctor.sh && python3 maze.py look
+python3 recon.py | head -40      # what the maze code can do TODAY: spot types, labs, hidden-data tricks, one-way texts
 ```
 Every new shell needs `. ./env.sh` again (or prefix commands with `. ./env.sh &&`).
 
@@ -86,6 +87,18 @@ tail -5 service_log.jsonl                                # what the checker actu
 ```
 If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itself dies, the URL changes and the desk stays locked to the old one: try `verify` with the new URL anyway, else skip the desk.
 
+## 4b. Special rooms and irreversible mechanics (check BEFORE walking in)
+| sign | what | handled by |
+|---|---|---|
+| Observatory / ◉ console | **one-way**: the door locks behind you; 5 debrief desks next door ask about hidden values | automatic (`obs.py auto`), section 7b |
+| `!` trap | freezes you for some seconds | `maze.go` uses a `skip` item or waits; explore avoids `!` tiles |
+| `⇧` lift / exit | teleports (e.g. back to the Atrium) | use it to leave dead ends |
+| `L` locked door | needs a key item (Locksmith gives `key:archive`) | walk into it with the key |
+| `C` team door, group tables | need 2–3 real students | student only |
+| `$` gift, `%` dice, `♥` donation, trades, Google re-sign-in | student's choice | student only |
+Rule for anything NEW: run `python3 recon.py`, then `grep -n "<type>" recon/maze.js` to read how the page treats it **before** stepping in.
+If a message says "cannot go back", "door closed" or "only once", stop and capture everything you can (examine, inspect, link) first.
+
 ## 5. Unknown desk or task kind (edge-case procedure)
 1. `maze.py ex` (full prompt, kind, policy, tries, client_check). Kinds: `s` server, `c` client (needs client_ok, `maze.py` adds it), `x` external/lab, `e` exam website.
 2. Lab/external: `maze.py link SPOT` then `lab.py <lab> t_<lab> probe` (fields + actions). The lab page is `https://tds-network-games.sanand.workers.dev/maze/lab/<lab>.html`. Its source shows the exact API calls (`curl` it).
@@ -115,11 +128,11 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 - Kill by PID only. `while pgrep -f x` can match itself.
 
 ## 7b. Lessons from practice-v4 (29 Nov, 4 → 110 marks in one run)
-- **Observatory (one-way room):** the first time you see the room "Observatory", STOP on the `obs-obs` spot ("Observatory console")
-  → `python3 obs.py` (links it, prints headers/console/hidden values, saves to obs/) → the student ALSO opens the printed URL **with F12 open (Console + Network tabs)** and notes: the 30 readings
-  (highest), the pressure in hPa, the calibration number (console log), the hidden crew code (page source/DOM), and the trace value
-  (an HTTP **response header** in the Network tab). The door locks once you leave. The 5 `obs-*` debrief desks (2 tries each) are
-  in the Debrief Room next door. Then take the lift `⇧` back to the Atrium. Don't let explore.py walk through it.
+- **Observatory (one-way room) is AUTOMATIC now:** `explore.py` and `maze.py go` stop the moment the Observatory or its console ◉ is seen
+  and run `obs.py auto`: walk onto the console → examine → decode the hidden values (base64 JSON in the spot: `stream` readings → max,
+  `display` → hPa, `trace` → console.info calibration, `skin` → hidden crew code) → GET `/maze/api/w/<world>/console` for the response-header
+  trace → save `obs_answers.json` → walk out to the Debrief Room → answer all 5 `obs-*` desks (2 tries each; second candidate on a miss).
+  By hand: `python3 obs.py capture` (inside), then `python3 obs.py answer` (in the debrief room). Lift `⇧` goes back to the Atrium.
 - **Forensics desks:** first `python3 maze.py raw '{"t":"begin","spot":"<id>"}'`, then read the questions with `maze.py ex`.
   L1 = signs/rooms (recorder), L2 = `inspect` facts in named rooms (go there), L3 = announcements/CO₂/chai price (recorder). 12 marks went 3/3 each.
 - **API desk:** never `link` a second stream desk during the attempt (the old ticket stops scoring). stream_client now reloads the ticket file.
@@ -134,4 +147,4 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 - `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
 
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).

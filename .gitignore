@@ -27,3 +27,6 @@ serve.pid
 cloudflared.pid
 tests.json
 obs/
+obs_answers.json
+obs_raw.json
+recon/

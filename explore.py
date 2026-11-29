@@ -8,7 +8,7 @@ import sys, json, time, os
 from maze import act, go, look, MAPF, WORLD
 from common import KIT
 
-BLOCK = set("#LC ")          # not walkable for us (L needs a key, C needs a partner)
+BLOCK = set("#LC !")         # not walkable for us (L needs a key, C needs a partner, ! is a trap)
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -32,13 +32,35 @@ def step_to(p, bad):
     t0 = time.time()
     while time.time() - t0 < 60:
         time.sleep(0.9)
-        if not (look().get("you") or {}).get("moving"): break
+        l = look(); you = l.get("you") or {}
+        if not you.get("moving"): break
+        if _obs_pending(l):                       # passing through the Observatory: stop right here
+            act({"t": "travel", "x": you.get("x"), "y": you.get("y")}); time.sleep(0.5); break
     return True
+
+
+def _obs_pending(l):
+    if os.environ.get("ROE_NO_OBS_GUARD"): return False
+    ans = os.path.join(KIT, "obs_answers.json")
+    if os.path.exists(ans) and json.load(open(ans)).get("world") == WORLD: return False
+    return any(s.get("type") == "observe" for s in l.get("known_spots", [])) or (l.get("region") or {}).get("type") == "observatory"
+
+
+def one_way_guard():
+    """Observatory = one-way room. The moment its console is visible, capture it BEFORE anything else moves us out."""
+    if os.environ.get("ROE_NO_OBS_GUARD"): return False
+    if _obs_pending(look()):
+        print("\n!!! OBSERVATORY FOUND (one-way room): capturing the console now (obs.py auto) !!!")
+        import obs
+        obs.auto_flow()
+        return True
+    return False
 
 
 def explore_to(gx, gy, maxhops=40):
     bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
     for _ in range(maxhops):
+        if one_way_guard(): break
         m = me(); t = tiles()
         if abs(m[0] - gx) + abs(m[1] - gy) <= 1: break
         if (gx, gy) in t and t[(gx, gy)] not in BLOCK and (gx, gy) not in bad:
@@ -54,6 +76,7 @@ def explore_to(gx, gy, maxhops=40):
 def sweep(n=6):
     bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
     for _ in range(n):
+        if one_way_guard(): break
         m = me(); c = [p for p in frontier(tiles()) if p not in bad and p != m]
         if not c: print("map fully explored"); break
         t = tiles()

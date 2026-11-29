@@ -10,6 +10,8 @@ The kit lives in `~/roe` (GitHub: 22f2000145/tds-roe-kit). **Everything is in `~
 Quick start:
 1. `cd ~/roe && git pull -q && bash doctor.sh`
 2. Get the token from the student (maze tab console: `copy(sessionStorage.getItem("maze-session"))`) → write `env.sh` → `. ./env.sh` → start the recorder `setsid nohup node wslog.mjs > wslog.out 2>&1 &`
-3. Follow the 45-minute plan in AGENTS.md section 2; use section 5 for anything unknown and section 6 when something breaks.
+3. `python3 recon.py` (new spot types, labs, one-way texts in today's maze code), then follow the 45-minute plan in AGENTS.md section 2.
+4. Before entering any special room read AGENTS.md section 4b. One-way rooms (Observatory) are captured automatically by explore.py → obs.py; never walk through them by hand.
+5. Unknown task → section 5; something broke → section 6; lessons from live runs → section 7b.
 
-Hard rules: never share/commit the token or tickets, never submit placeholders, kill background jobs only with `bash stop.sh ...` (never `pkill -f`), leave gifts/trades/co-op doors/sign-ins to the student.
+Hard rules: capture before leaving any one-way room; never share/commit the token or tickets, never submit placeholders, kill background jobs only with `bash stop.sh ...` (never `pkill -f`), leave gifts/trades/co-op doors/sign-ins to the student.
