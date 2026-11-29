@@ -203,8 +203,33 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
   Expect media tasks to be student-side; for chess `python-chess` is installed (`sudo apt install stockfish` gives an engine).
   The Radio Room jukebox plays songs; the recorder logs `radio` events (forensics may ask which song played).
 
+## 7d. Lessons from the REAL ROE (29 Nov 2026, world roe-2026-11: 0 for 20 min, then 50.34 in 20 min)
+- **Tasks were NOT on the map at the start.** For 20 minutes the avatar saw only gifts, dice and group jigsaws. Tasks appeared later
+  through WebSocket `map_event`s ("A new Deployment desk has appeared in Open Office G2", `at: [42,50]`). The recorder logs them:
+  `grep -o 'map_event[^}]*' wslog.jsonl`. **play.py now walks toward every announced task by itself** (`event_targets()`).
+  Check the announcements every 2 minutes and go for the nearest one.
+- **One-way passages exist outside the Observatory.** An exploring step took us to the far north-east (Meeting Room Shivling), and
+  the server then had NO route back to the Atrium (`no_route` everywhere). Watch the position: if it jumps far, map the exits at once
+  (`maze.py look` map, `+` doors) and use announced doors ("The Fire door is now open for everyone").
+- **explore.py `explore_to` stalled** there (picked far frontier tiles the server would not route to). **`python3 goto.py X Y 300`**
+  (nearest-edge walker, prints TASK lines) kept moving. Use it whenever play.out or explore.out is silent.
+- **API service desk = 27 marks in 2 minutes** (all 6 levels): /verify code → POST /total → validation 400 → X-Api-Key 401 →
+  POST /orders idempotent + /orders/summary → coupon (15% off items, round half up, before the ₹10 fee). **All of it is in service.py now**
+  (code and key are read from task_service.json, the coupon from SVC_COUPON, default ROE47). Start `serve.py` + `tunnel.sh` at minute 0.
+  **Keep the tunnel running until the student has saved.** Save re-checks live services.
+- **Food stall:** levels 4 and 5 scored under the 50% gate, and fc_forever re-submitted the same plan forever. It now **skips such a level
+  by itself** (`lab.py forecast t_forecast skip '{}'`). Mastery (16) came after 5 levels in about 90 s.
+- **Forensics:** each new desk has its own levels. Level-1 questions (room before X, notice text, room count) come straight from the recorder.
+  Level 2 asks for `inspect` facts in named rooms: only worth it if those rooms are reachable. The questions don't change until you answer.
+  The classifier refuses dummy answers sent to reset them (good: don't do that).
+- **Gifts need a Google re-sign-in by the person** (`step_up_required`). The agent can't take them. Tell the student the square and move on.
+- **Group jigsaw paid 15** and other players were waiting (2 of 3 ready). Tell the student at once.
+- **`pgrep -f PATTERN` inside a shell command matches that shell itself** (exit 144: we killed our own shell twice). Use `bash stop.sh X`
+  or a pattern anchored on the program, e.g. `pgrep -f '^python3 -u goto.py'`.
+- The 4 media tasks (Air Guitar, Sign Language, Celebrity Selfie, Funny Singing, 15 each, by 1:45) are separate questions on the exam page.
+
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `jigsaw.py` Puzzle table · `fun/air_guitar_autoplay.js` Air Guitar · `csvsum.py` CSV facts (deploy data.json) · `install_skill.sh` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `jigsaw.py` Puzzle table · `goto.py` simple walker (use when explore stalls) · `fun/air_guitar_autoplay.js` Air Guitar · `csvsum.py` CSV facts (deploy data.json) · `install_skill.sh` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
 
 
 ---
@@ -480,7 +505,7 @@ from maze import act, look, solve, answer
 DEADLINE = None
 if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.argv.index("--minutes") + 1])
 EXPLORE_EVERY = float(os.environ.get("EXPLORE_EVERY", "40"))   # seconds: forced explore step even when tasks are near
-REACH = 28              # max walking distance worth detouring for a task before exploring instead
+REACH = 70              # max walking distance worth detouring for a task before exploring instead
 STATE = os.path.join(KIT, "play_state.json")
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
 if st.get("key") != maze.KEY: st = {"key": maze.KEY, "world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
@@ -523,6 +548,9 @@ def start_workers(lab):
 def worth(s, here):
     """Return a priority (lower = better) or None to skip."""
     sid = str(s.get("id")); fam = family(sid); typ = s.get("type")
+    if typ == "perk" and not s.get("claimed") and os.environ.get("ROE_TAKE_GIFTS") and dist((s["x"], s["y"]), here) <= 8 \
+            and not (sid in st["skip"] and time.time() < st["skip"][sid]):
+        return -5                                                          # student allowed gifts: take when close
     if typ in STUDENT_TYPES or s.get("kind") == "coop":
         if typ in ("perk",) and sid not in st["student"]: st["student"][sid] = f"gift at {s.get('x')},{s.get('y')}"
         return None
@@ -541,6 +569,9 @@ def handle(s):
     sid = str(s["id"]); fam = family(sid)
     r = maze.go(s["x"], s["y"])
     if r is None: st["skip"][sid] = time.time() + 120; save(); return
+    if s.get("type") == "perk":
+        r = act({"t": "take", "spot": sid}); log(f"gift {sid}: {r.get('name') or r.get('message')}")
+        st["skip"][sid] = time.time() + (300 if r.get("error") else 10 ** 6); save(); return
     if s.get("type") == "observe":
         import obs; obs.auto_flow(); return
     e = act({"t": "examine"}); sp = e.get("spot") or {}
@@ -592,9 +623,37 @@ BAD = {}             # unreachable frontier tiles -> time marked. Paths CHANGE, 
 BAD_TTL = 120
 
 
+def event_targets():
+    """ROE 29 Nov: most tasks were NOT on the map at the start. They appeared later as WebSocket map_event
+    ("A new Deployment desk has appeared in Open Office G2", at [42,50]). The recorder logs them; head for them."""
+    out = []
+    try:
+        for line in open(os.path.join(KIT, "wslog.jsonl")):
+            if "map_event" not in line: continue
+            for m in re.finditer(r'map_event\\?"[^}]*?\\?"at\\?":\[(\d+),(\d+)\][^}]*?\\?"kind\\?":\\?"(\w+)|map_event\\?"[^}]*?\\?"kind\\?":\\?"(\w+)\\?"[^}]*?\\?"at\\?":\[(\d+),(\d+)\]', line):
+                g = m.groups()
+                x, y, kind = (g[0], g[1], g[2]) if g[0] else (g[4], g[5], g[3])
+                if kind == "spot": out.append((int(x), int(y)))
+    except Exception: pass
+    done = set(tuple(v) for v in st.get("event_done", []))
+    return [p for p in dict.fromkeys(out) if p not in done]
+
+
 def explore_step():
     import explore
     t = explore.tiles(); m = explore.me()
+    ev = event_targets()
+    if ev:                                                                  # a task was announced: walk toward it
+        tgt = min(ev, key=lambda p: dist(p, m))
+        if dist(tgt, m) <= 2: st.setdefault("event_done", []).append(list(tgt)); save()
+        else:
+            r = act({"t": "travel", "x": tgt[0], "y": tgt[1]})
+            if "arrives_at" in r:
+                log(f"-> announced task at {tgt}"); time.sleep(max(0.3, r["arrives_at"] / 1000 - time.time()) + 0.3); return True
+            c = [p for p in explore.frontier(t) if p != m and p not in BAD and dist(p, m) <= 25]
+            if c:
+                best = min(c, key=lambda p: dist(p, tgt) + 2 * dist(p, m))
+                ok = explore.step_to(best, BAD); log(f"explore toward announced task {tgt} via {best} {'ok' if ok else 'blocked'}"); return True
     now = time.time()
     for k in [k for k, v in BAD.items() if now - v > BAD_TTL]: BAD.pop(k)
     c = [p for p in explore.frontier(t) if p != m and p not in BAD]
@@ -603,7 +662,7 @@ def explore_step():
         return explore.wander(BAD)
     def score(p):
         d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
-        return -unk + 0.6 * abs(d - 10)
+        return -unk + 0.5 * abs(d - 24)
     best = min(c, key=score)
     ok = explore.step_to(best, BAD)
     seen = (look().get("you") or {}).get("explored")
@@ -1729,11 +1788,54 @@ CONFIG = {
 }
 STATE = {}
 
+
+def _task():
+    """code + key of the API service desk, read from task_service.json (written by `desk.py service t_service task`)."""
+    try:
+        d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "task_service.json")))
+        return d.get("task") or d
+    except Exception:
+        return {}
+
 def handle(method, path, q, headers, body):
     if path in ("/", "/health", "/healthz", "/status"):
         return 200, {"ok": True, "status": "ok", **({"email": CONFIG["email"]} if CONFIG["email"] else {})}, {}
-    if path.rstrip("/") in ("/verify", "/token", "/.well-known/tds") and CONFIG["token"]:
-        return 200, CONFIG["token"], {}
+    if path.rstrip("/") in ("/verify", "/token", "/.well-known/tds"):
+        return 200, {"code": _task().get("code", "")}, {}
+    KEY_OK = {str(k).lower(): v for k, v in dict(headers or {}).items()}.get("x-api-key") == _task().get("key")
+    bad = lambda m: (400, {"error": m}, {})
+    def total_of(b):
+        if not isinstance(b, dict): return None, "body must be a JSON object"
+        items = b.get("items")
+        if not isinstance(items, list): return None, "items must be a list"
+        t = 0
+        for i in items:
+            if not isinstance(i, dict): return None, "each item must be an object"
+            q, pr = i.get("qty"), i.get("price")
+            if isinstance(q, bool) or not isinstance(q, (int, float)) or q != int(q) or q < 1: return None, "qty must be a whole number >= 1"
+            if isinstance(pr, bool) or not isinstance(pr, (int, float)) or pr < 0: return None, "price must be a number >= 0"
+            t += (0 if str(i.get("sku", "")).lower() == "water" else pr) * int(q)
+        if b.get("coupon") and b.get("coupon") == os.environ.get("SVC_COUPON", "ROE47"):   # L6: the coupon code is in the L6 ask
+            import math
+            t = math.floor(t * 0.85 + 0.5 + 1e-9)
+        if items: t += 10
+        return t, None
+    p0 = path.rstrip("/")
+    if p0 in ("/total", "/orders", "/orders/summary"):
+        if not KEY_OK: return 401, {"error": "unauthorized"}, {}
+        ORD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "orders_store.json")
+        store = json.load(open(ORD)) if os.path.exists(ORD) else {}
+        if p0 == "/orders/summary":
+            return 200, {"count": len(store), "revenue": sum(store.values())}, {}
+        t, err = total_of(body)
+        if err: return bad(err)
+        if p0 == "/total": return 200, {"total": t}, {}
+        oid = body.get("order_id")
+        if oid is None or oid == "": return bad("order_id required")
+        oid = str(oid)
+        if oid in store: return 200, {"order_id": body.get("order_id"), "total": store[oid]}, {}
+        store[oid] = t; json.dump(store, open(ORD, "w"))
+        return 201, {"order_id": body.get("order_id"), "total": t}, {}
     # Order-style JSON (same shapes as the API desk stream) -> reuse rules.py
     if isinstance(body, dict) and ("id" in body or "order" in body or "notice" in body):
         import rules
@@ -2027,6 +2129,10 @@ while [ ! -e STOP_FC ]; do
     msg=$(echo "$out" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('message') or d.get('error') or d)" 2>/dev/null || echo "$out" | head -c 300)
     n=$((n+1)); echo "$(date +%T) #$n $msg"
     echo "$out" | grep -qi 'time_up\|time is up\|game over' && { echo "TIME UP - stopping"; break; }
+    # ROE 29 Nov: a level under the 50% gate re-submitted the same plan forever ("You already submitted exactly this").
+    if echo "$msg" | grep -qi 'need 50% quality\|already submitted exactly this'; then
+      echo "$(date +%T) level stuck under the 50% gate -> skipping it"; timeout 30 python3 lab.py forecast t_forecast skip '{}' >/dev/null 2>&1
+    fi
     if echo "$out" | grep -q 'http_error\|net_error'; then fails=$((fails+1)); else fails=0; fi
   fi
   if [ $((n % 4)) -eq 0 ] && [ -n "$MAZE_TOKEN" ]; then          # mastery check: report showed 728 marks of unpaid work
@@ -2171,16 +2277,17 @@ for w in json.load(sys.stdin)['worlds']:
 ```bash
 #!/bin/bash
 # Stop background jobs by PID file (NEVER use pkill -f: it can match and kill your own shell).
-#   bash stop.sh fc | ws | serve | tunnel | play | all
+#   bash stop.sh fc | ws | serve | tunnel | play | goto | all
 cd "$(dirname "$0")"
 k(){ [ -f "$1" ] && kill "$(cat "$1")" 2>/dev/null && echo "stopped $1"; rm -f "$1"; }
 case "${1:-all}" in
   fc) touch STOP_FC; k fc_forever.pid;;
   ws) k wslog.pid;;
   play) k play.pid;;
+  goto) k goto.pid;;
   serve) k serve.pid;;
   tunnel) k cloudflared.pid; k tunnel.pid;;
-  all) touch STOP_FC; for f in play.pid fc_forever.pid wslog.pid serve.pid cloudflared.pid tunnel.pid; do k $f; done;;
+  all) touch STOP_FC; for f in play.pid goto.pid fc_forever.pid wslog.pid serve.pid cloudflared.pid tunnel.pid; do k $f; done;;
 esac
 ```
 
@@ -2297,4 +2404,6 @@ play.pid
 stream_notices.txt
 stream_wrong.txt
 jigsaw_code.txt
+orders_store.json
+go2.out
 ```

@@ -27,6 +27,8 @@ The kit lives in `~/roe` (GitHub: 22f2000145/tds-roe-kit). This skill is the FIR
 5. `python3 recon.py | head -40` (new spot types / one-way texts in today's maze code)
 
 ## Every 2 minutes
+- **Tasks appear during the game** (`map_event` in wslog.jsonl with `at:[x,y]`). play.py heads for them; if stuck, `python3 goto.py X Y 300`.
+- Start `serve.py` + `tunnel.sh` at minute 0 (API service desk: 27 marks, all 6 levels are already in service.py). Keep it up until the student saves.
 - `tail -5 play.out; cat todo.txt; python3 maze.py kinds` (kinds shows REAL mastery caps and the kinds never scored).
 - If play.out shows no new line for 60 s: `bash stop.sh play`, `python3 explore.py sweep 30`, then start play.py again.
 - **Paths change** (doors, map events): never stop on `no_route`/unknown paths. `maze.py go` explores there by itself, explore.py

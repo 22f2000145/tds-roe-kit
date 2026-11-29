@@ -195,5 +195,30 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
   Expect media tasks to be student-side; for chess `python-chess` is installed (`sudo apt install stockfish` gives an engine).
   The Radio Room jukebox plays songs; the recorder logs `radio` events (forensics may ask which song played).
 
+## 7d. Lessons from the REAL ROE (29 Nov 2026, world roe-2026-11: 0 for 20 min, then 50.34 in 20 min)
+- **Tasks were NOT on the map at the start.** For 20 minutes the avatar saw only gifts, dice and group jigsaws. Tasks appeared later
+  through WebSocket `map_event`s ("A new Deployment desk has appeared in Open Office G2", `at: [42,50]`). The recorder logs them:
+  `grep -o 'map_event[^}]*' wslog.jsonl`. **play.py now walks toward every announced task by itself** (`event_targets()`).
+  Check the announcements every 2 minutes and go for the nearest one.
+- **One-way passages exist outside the Observatory.** An exploring step took us to the far north-east (Meeting Room Shivling), and
+  the server then had NO route back to the Atrium (`no_route` everywhere). Watch the position: if it jumps far, map the exits at once
+  (`maze.py look` map, `+` doors) and use announced doors ("The Fire door is now open for everyone").
+- **explore.py `explore_to` stalled** there (picked far frontier tiles the server would not route to). **`python3 goto.py X Y 300`**
+  (nearest-edge walker, prints TASK lines) kept moving. Use it whenever play.out or explore.out is silent.
+- **API service desk = 27 marks in 2 minutes** (all 6 levels): /verify code → POST /total → validation 400 → X-Api-Key 401 →
+  POST /orders idempotent + /orders/summary → coupon (15% off items, round half up, before the ₹10 fee). **All of it is in service.py now**
+  (code and key are read from task_service.json, the coupon from SVC_COUPON, default ROE47). Start `serve.py` + `tunnel.sh` at minute 0.
+  **Keep the tunnel running until the student has saved.** Save re-checks live services.
+- **Food stall:** levels 4 and 5 scored under the 50% gate, and fc_forever re-submitted the same plan forever. It now **skips such a level
+  by itself** (`lab.py forecast t_forecast skip '{}'`). Mastery (16) came after 5 levels in about 90 s.
+- **Forensics:** each new desk has its own levels. Level-1 questions (room before X, notice text, room count) come straight from the recorder.
+  Level 2 asks for `inspect` facts in named rooms: only worth it if those rooms are reachable. The questions don't change until you answer.
+  The classifier refuses dummy answers sent to reset them (good: don't do that).
+- **Gifts need a Google re-sign-in by the person** (`step_up_required`). The agent can't take them. Tell the student the square and move on.
+- **Group jigsaw paid 15** and other players were waiting (2 of 3 ready). Tell the student at once.
+- **`pgrep -f PATTERN` inside a shell command matches that shell itself** (exit 144: we killed our own shell twice). Use `bash stop.sh X`
+  or a pattern anchored on the program, e.g. `pgrep -f '^python3 -u goto.py'`.
+- The 4 media tasks (Air Guitar, Sign Language, Celebrity Selfie, Funny Singing, 15 each, by 1:45) are separate questions on the exam page.
+
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `jigsaw.py` Puzzle table · `fun/air_guitar_autoplay.js` Air Guitar · `csvsum.py` CSV facts (deploy data.json) · `install_skill.sh` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `jigsaw.py` Puzzle table · `goto.py` simple walker (use when explore stalls) · `fun/air_guitar_autoplay.js` Air Guitar · `csvsum.py` CSV facts (deploy data.json) · `install_skill.sh` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).

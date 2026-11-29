@@ -21,7 +21,7 @@ from maze import act, look, solve, answer
 DEADLINE = None
 if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.argv.index("--minutes") + 1])
 EXPLORE_EVERY = float(os.environ.get("EXPLORE_EVERY", "40"))   # seconds: forced explore step even when tasks are near
-REACH = 28              # max walking distance worth detouring for a task before exploring instead
+REACH = 70              # max walking distance worth detouring for a task before exploring instead
 STATE = os.path.join(KIT, "play_state.json")
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
 if st.get("key") != maze.KEY: st = {"key": maze.KEY, "world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
@@ -64,6 +64,9 @@ def start_workers(lab):
 def worth(s, here):
     """Return a priority (lower = better) or None to skip."""
     sid = str(s.get("id")); fam = family(sid); typ = s.get("type")
+    if typ == "perk" and not s.get("claimed") and os.environ.get("ROE_TAKE_GIFTS") and dist((s["x"], s["y"]), here) <= 8 \
+            and not (sid in st["skip"] and time.time() < st["skip"][sid]):
+        return -5                                                          # student allowed gifts: take when close
     if typ in STUDENT_TYPES or s.get("kind") == "coop":
         if typ in ("perk",) and sid not in st["student"]: st["student"][sid] = f"gift at {s.get('x')},{s.get('y')}"
         return None
@@ -82,6 +85,9 @@ def handle(s):
     sid = str(s["id"]); fam = family(sid)
     r = maze.go(s["x"], s["y"])
     if r is None: st["skip"][sid] = time.time() + 120; save(); return
+    if s.get("type") == "perk":
+        r = act({"t": "take", "spot": sid}); log(f"gift {sid}: {r.get('name') or r.get('message')}")
+        st["skip"][sid] = time.time() + (300 if r.get("error") else 10 ** 6); save(); return
     if s.get("type") == "observe":
         import obs; obs.auto_flow(); return
     e = act({"t": "examine"}); sp = e.get("spot") or {}
@@ -133,9 +139,37 @@ BAD = {}             # unreachable frontier tiles -> time marked. Paths CHANGE, 
 BAD_TTL = 120
 
 
+def event_targets():
+    """ROE 29 Nov: most tasks were NOT on the map at the start. They appeared later as WebSocket map_event
+    ("A new Deployment desk has appeared in Open Office G2", at [42,50]). The recorder logs them; head for them."""
+    out = []
+    try:
+        for line in open(os.path.join(KIT, "wslog.jsonl")):
+            if "map_event" not in line: continue
+            for m in re.finditer(r'map_event\\?"[^}]*?\\?"at\\?":\[(\d+),(\d+)\][^}]*?\\?"kind\\?":\\?"(\w+)|map_event\\?"[^}]*?\\?"kind\\?":\\?"(\w+)\\?"[^}]*?\\?"at\\?":\[(\d+),(\d+)\]', line):
+                g = m.groups()
+                x, y, kind = (g[0], g[1], g[2]) if g[0] else (g[4], g[5], g[3])
+                if kind == "spot": out.append((int(x), int(y)))
+    except Exception: pass
+    done = set(tuple(v) for v in st.get("event_done", []))
+    return [p for p in dict.fromkeys(out) if p not in done]
+
+
 def explore_step():
     import explore
     t = explore.tiles(); m = explore.me()
+    ev = event_targets()
+    if ev:                                                                  # a task was announced: walk toward it
+        tgt = min(ev, key=lambda p: dist(p, m))
+        if dist(tgt, m) <= 2: st.setdefault("event_done", []).append(list(tgt)); save()
+        else:
+            r = act({"t": "travel", "x": tgt[0], "y": tgt[1]})
+            if "arrives_at" in r:
+                log(f"-> announced task at {tgt}"); time.sleep(max(0.3, r["arrives_at"] / 1000 - time.time()) + 0.3); return True
+            c = [p for p in explore.frontier(t) if p != m and p not in BAD and dist(p, m) <= 25]
+            if c:
+                best = min(c, key=lambda p: dist(p, tgt) + 2 * dist(p, m))
+                ok = explore.step_to(best, BAD); log(f"explore toward announced task {tgt} via {best} {'ok' if ok else 'blocked'}"); return True
     now = time.time()
     for k in [k for k, v in BAD.items() if now - v > BAD_TTL]: BAD.pop(k)
     c = [p for p in explore.frontier(t) if p != m and p not in BAD]
@@ -144,7 +178,7 @@ def explore_step():
         return explore.wander(BAD)
     def score(p):
         d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
-        return -unk + 0.6 * abs(d - 10)
+        return -unk + 0.5 * abs(d - 24)
     best = min(c, key=score)
     ok = explore.step_to(best, BAD)
     seen = (look().get("you") or {}).get("explored")

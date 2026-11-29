@@ -36,3 +36,5 @@ play.pid
 stream_notices.txt
 stream_wrong.txt
 jigsaw_code.txt
+orders_store.json
+go2.out

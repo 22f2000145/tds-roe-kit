@@ -66,6 +66,11 @@ tail -5 play.out; cat todo.txt; python3 maze.py kinds      # kinds = marks vs RE
   `bash stop.sh play` → do it → start play.py again (its state is kept).
 - **Goal: see 90%+ of the map** (P90 students saw 98%). Kinds you never find score 0. `maze.py kinds` lists the ones not scored yet.
 
+#### Tasks APPEAR during the exam (real ROE, 29 Nov)
+At the start the map had no tasks at all. They were announced over time (`map_event`: "A new Food stall has appeared in ...", with coordinates).
+play.py walks to announced tasks by itself. You: `grep -o 'map_event[^}]*' wslog.jsonl | tail` every 2 minutes. If the avatar is
+stuck, run `python3 goto.py X Y 300` toward the announced square. Start `serve.py` + `tunnel.sh` at minute 0: the API service desk paid 27 marks in 2 minutes.
+
 #### Paths can change: NEVER stop on an unknown or blocked path
 The maze is not fixed: doors close and open, map events (📢, logged by the recorder) change routes, and the cached map can be stale.
 The scripts handle this by themselves, so **keep going and don't hand the problem back to the student**:
@@ -92,6 +97,7 @@ python3 desk.py service t_service task | watch "$(cat tunnel_url.txt)"    # API 
 bash pages.sh push              # publish site/ to GitHub Pages and wait for the build
 python3 csvsum.py site/sales.csv --json CODE site/maze/data.json          # deploy "publish data" level
 python3 stream_client.py t_stream test | start                  # API desk (one live attempt, 15 min; start EARLY)
+python3 goto.py X Y 300         # simple walker toward X,Y (when explore stalls)
 python3 jigsaw.py               # Puzzle table          python3 obs.py capture | answer   # Observatory (normally automatic)
 python3 forensics.py | grep WORD | room NAME                     # recorder timeline for forensics desks
 bash stop.sh play | fc | ws | serve | tunnel | all              # stop background jobs (NEVER pkill -f)

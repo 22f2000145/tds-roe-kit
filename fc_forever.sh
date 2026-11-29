@@ -13,6 +13,10 @@ while [ ! -e STOP_FC ]; do
     msg=$(echo "$out" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('message') or d.get('error') or d)" 2>/dev/null || echo "$out" | head -c 300)
     n=$((n+1)); echo "$(date +%T) #$n $msg"
     echo "$out" | grep -qi 'time_up\|time is up\|game over' && { echo "TIME UP - stopping"; break; }
+    # ROE 29 Nov: a level under the 50% gate re-submitted the same plan forever ("You already submitted exactly this").
+    if echo "$msg" | grep -qi 'need 50% quality\|already submitted exactly this'; then
+      echo "$(date +%T) level stuck under the 50% gate -> skipping it"; timeout 30 python3 lab.py forecast t_forecast skip '{}' >/dev/null 2>&1
+    fi
     if echo "$out" | grep -q 'http_error\|net_error'; then fails=$((fails+1)); else fails=0; fi
   fi
   if [ $((n % 4)) -eq 0 ] && [ -n "$MAZE_TOKEN" ]; then          # mastery check: report showed 728 marks of unpaid work
