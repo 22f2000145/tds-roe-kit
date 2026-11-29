@@ -1,30 +1,92 @@
-import sys, json, time
-from maze import act, go
-WALK = set(".+?*$%!O J^_D") - {" "}
-def known(l):
-    m = l["map"]; ox, oy = m["origin"]; t = {}
-    for y, r in enumerate(m["rows"]):
-        for x, c in enumerate(r): t[(ox + x, oy + y)] = c
-    return t
-def explore_to(gx, gy, maxhops=25):
-    for hop in range(maxhops):
-        l = act({"t": "look"}); me = (l["you"]["x"], l["you"]["y"])
-        if abs(me[0] - gx) + abs(me[1] - gy) <= 1: return l
-        t = known(l)
-        if (gx, gy) in t and t[(gx, gy)] in WALK:
-            r = go(gx, gy)
-            if r: return r
-        # frontier tiles: walkable and next to unknown
-        def unk(p): return t.get(p, " ") == " "
-        cands = [p for p, c in t.items() if c in WALK and p != me and any(unk((p[0]+dx, p[1]+dy)) for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)))]
-        if not cands: cands = [p for p, c in t.items() if c in WALK and p != me]
-        best = min(cands, key=lambda p: abs(p[0]-gx) + abs(p[1]-gy) + 0.3*(abs(p[0]-me[0]) + abs(p[1]-me[1])))
-        r = act({"t": "travel", "x": best[0], "y": best[1]})
-        if "arrives_at" not in r:
-            t[best] = "#"; continue
-        while act({"t": "look"})["you"]["moving"]: time.sleep(1)
-    return act({"t": "look"})
+#!/usr/bin/env python3
+"""Explore the map (v2). Remembers every tile seen in map_cache.json, so it gets smarter as you play.
+  python3 explore.py X Y        -> walk toward (X,Y) through the seen frontier and stop next to it
+  python3 explore.py sweep [N]  -> visit the N (default 6) nearest unexplored edges to discover new spots
+  python3 explore.py room NAME  -> walk into a room by name (needs regions_full.json from wslog.mjs)
+Map: # wall, . floor, + door, L locked (needs key), C co-op door (needs another student), ? task, * solved, $ gift."""
+import sys, json, time, os
+from maze import act, go, look, MAPF, WORLD
+from common import KIT
+
+BLOCK = set("#LC ")          # not walkable for us (L needs a key, C needs a partner)
+N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def tiles():
+    look()                                                  # refresh cache
+    c = json.load(open(MAPF)).get(WORLD, {}) if os.path.exists(MAPF) else {}
+    return {tuple(map(int, k.split(","))): v for k, v in c.items()}
+
+
+def frontier(t):
+    return [p for p, ch in t.items() if ch not in BLOCK and any((p[0] + dx, p[1] + dy) not in t for dx, dy in N4)]
+
+
+def me():
+    y = look().get("you") or {}; return (y.get("x"), y.get("y"))
+
+
+def step_to(p, bad):
+    r = act({"t": "travel", "x": p[0], "y": p[1]})
+    if "arrives_at" not in r: bad.add(p); return False
+    t0 = time.time()
+    while time.time() - t0 < 60:
+        time.sleep(0.9)
+        if not (look().get("you") or {}).get("moving"): break
+    return True
+
+
+def explore_to(gx, gy, maxhops=40):
+    bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
+    for _ in range(maxhops):
+        m = me(); t = tiles()
+        if abs(m[0] - gx) + abs(m[1] - gy) <= 1: break
+        if (gx, gy) in t and t[(gx, gy)] not in BLOCK and (gx, gy) not in bad:
+            if go(gx, gy): break
+            bad.add((gx, gy))
+        c = [p for p in frontier(t) if p not in bad and p != m] or [p for p, ch in t.items() if ch not in BLOCK and p not in bad and p != m]
+        if not c: print("no frontier left"); break
+        best = min(c, key=lambda p: abs(p[0] - gx) + abs(p[1] - gy) + 0.3 * (abs(p[0] - m[0]) + abs(p[1] - m[1])))
+        step_to(best, bad)
+    report(before)
+
+
+def sweep(n=6):
+    bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
+    for _ in range(n):
+        m = me(); c = [p for p in frontier(tiles()) if p not in bad and p != m]
+        if not c: print("map fully explored"); break
+        best = min(c, key=lambda p: abs(p[0] - m[0]) + abs(p[1] - m[1]))
+        step_to(best, bad)
+    report(before)
+
+
+def report(before):
+    l = look(); you = l.get("you") or {}
+    print("at", you.get("x"), you.get("y"), (l.get("region") or {}).get("name", "corridor"))
+    for s in l.get("known_spots", []):
+        print("NEW " if s.get("id") not in before else "    ", "SPOT", s.get("id"), s.get("x"), s.get("y"), s.get("kind", ""), s.get("status", ""), s.get("marks", ""))
+
+
+def room(name):
+    f = os.path.join(KIT, "regions_full.json")
+    if not os.path.exists(f): sys.exit("regions_full.json missing: is `node wslog.mjs` running?")
+    d = json.load(open(f)); found = []
+    def walk(o):
+        if isinstance(o, dict):
+            if "name" in o and "w" in o and name.lower() in str(o["name"]).lower(): found.append(o)
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+    walk(d)
+    if not found: sys.exit("no room matches " + name)
+    r = found[0]; print("room", r)
+    explore_to(r["x"] + r["w"] // 2, r["y"] + r["h"] // 2)
+
+
 if __name__ == "__main__":
-    l = explore_to(int(sys.argv[1]), int(sys.argv[2]))
-    print(l["you"]["x"], l["you"]["y"], l["region"] and l["region"]["name"])
-    for s in l["known_spots"]: print("SPOT", s["id"], s["x"], s["y"], s.get("marks"), s.get("status"))
+    a = sys.argv[1:]
+    if not a: print(__doc__)
+    elif a[0] == "sweep": sweep(int(a[1]) if len(a) > 1 else 6)
+    elif a[0] == "room": room(" ".join(a[1:]))
+    else: explore_to(int(a[0]), int(a[1]))

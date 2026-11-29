@@ -1,73 +1,6 @@
-# TDS ROE Maze: the complete agent README (target: 200+ marks in 45 minutes)
+# ROE kit: detailed reference (APIs, labs, task kinds)
 
-> One file holds everything: the rules, the plan, every API, every solver, and the full source of every script (section 12).
-> Tested on 28 Nov 2026 in the practice maze `practice-labs`: **187.17 marks, rank 7 of 137** (P50 37, P90 104).
-
----
-
-## 0. AI-use instruction (read first)
-
-From the official TDS course rules (Sep 2026):
-> **"AI, copying and collaboration are encouraged except for the in-person end-term."**
-> *"Delegate to agents first."* · *"Exams ARE the curriculum: just solve them."* · *"The ROE is intentionally hard to finish. Prioritize high-value tasks."* · *"Check is not Save … look for a confirmed server receipt."*
-
-The ROE is not the in-person end-term, so **AI agents are allowed**.
-
-**Instructions for the AI agent:**
-- You are helping a TDS student in the ROE maze. Act at once: each minute is worth about 4–5 marks. Keep the student posted in one short line at a time.
-- Follow the **45-minute plan in section 2** exactly, unless the maze is different. Then adapt, using `look`, `examine` and the task text.
-- Leave these to the student: gifts, trades, bets, donation boxes, co-op doors, and Google sign-in on the exam site.
-- Never put the student's token or email into any outside service. Never submit a placeholder answer.
-- Run long jobs in the background (`setsid nohup … &`) and check them between other tasks.
-
----
-
-## 1. Setup (before 1:00 PM)
-
-WSL/Linux with `python3` and `node` 22 or newer (WebSocket is built in).
-```bash
-pip install --user --break-system-packages numpy pandas
-mkdir -p ~/roe/fc && cd ~/roe
-# create every file from section 12 here (maze.py, explore.py, lab.py, fc_model.py, fc_level.sh, fc_forever.sh,
-#   wslog.mjs, forensics.py, stream_client.py, rules.py, router.py, term.sh)
-chmod +x *.sh
-```
-At the start, the student gets the token: maze tab → F12 → Console:
-```js
-copy(sessionStorage.getItem("maze-session")); console.log(sessionStorage.getItem("maze-session"))
-```
-The world id is in the URL `…/maze/#world=<WORLD>&…`. Then:
-```bash
-cd ~/roe
-cat > env.sh <<EOT
-export MAZE_TOKEN='<paste token>' MAZE_WORLD='<world>'
-EOT
-. ./env.sh
-rm -f wslog.jsonl regions_full.json; setsid nohup node wslog.mjs >/dev/null 2>&1 &   # RECORDER: minute 0, never stop it
-python3 maze.py look        # position, clock, inventory, ledger, known spots
-```
-
----
-
-## 2. The 45-minute plan for 200+ marks
-
-| minute | do this | expected marks |
-|---|---|---|
-| 0–1 | token → env.sh → **recorder** → `look`. Use any `minutes:N` item (`maze.py use minutes:3`) | |
-| 1–4 | Walk to the nearest **Food stall** (`forecast*` spot; `explore.py X Y` if unseen). `link` → save the ticket to `t_forecast`. Levels 1–4 by hand: `fc_level.sh` → look at the costs → **free check** → submit (section 4) | 15–16 |
-| 4 | **Start `fc_forever.sh` in the background** and leave it running to the end. ≈0.55 marks every ~5 s | **≈150–250 by the end** |
-| 4–8 | Walk to the **API desk** (`stream-*`) → `link` → `t_stream` → `stream_client.py test` (must be all right) → `start` in the background (section 5) | 17–24 |
-| 8–45 | Watch `stream.out` for **NOTICE / WRONG / HANDLER ERROR** about every 2 minutes for 15 minutes and fix `rules.py` (it hot-reloads) | |
-| 8–20 | **Bug bounty** and **Incident desk** if found: level 1 each with the free check (sections 6 and 7). 12+ each, and their levels also continue | 24+ |
-| 10–35 | **Forensics desks** (both share a 12 cap): answer from the recorder plus `inspect` (section 8) | 12 |
-| 10–40 | Quick kinds with `maze.py auto <spot>`: sales, checksum, cipher, kiosk, logs, median, primes, terminal, locksmith (section 9). Level 1 of **every kind** first (new kinds pay more), then climb to the cap | 40–50 |
-| any | Exam-kind desks (Help desk A/B): `link` → the student opens the URL, answers, presses Check, gives the code → `token` (stand on the spot) | 3 each |
-| 44 | `look` total. At the end, the student opens the Result panel → in the exam: **Get my result from the maze → Check → Save** | |
-
-**Why this beats 187:** in the 187 run the Food stall loop only started at about minute 30 and still made ≈95 marks.
-Starting it at minute 4 is worth far more. Food stall was 111.98 marks over 171 levels. The top student had 3117 from Food stall.
-
----
+> Read AGENTS.md first. This file has the details behind each step. Learned in the practice mazes, 23-28 Nov 2026.
 
 ## 3. How the maze API works
 
@@ -116,10 +49,10 @@ Lessons: level 1–2 notes say "we always prepared plenty" (no censoring); level
 
 Commands:
 ```bash
-python3 maze.py raw '{"t":"link","spot":"forecast"}' | python3 -c "import json,sys;open('t_forecast','w').write(json.load(sys.stdin)['ticket'])"
+python3 maze.py link forecast            # stand on the spot; saves t_forecast (lab name) and t_<spot>
 ./fc_level.sh                                   # level info + fc/plan.csv
-cd fc && python3 ../lab.py forecast $(cat ../t_forecast) check plan.csv | head -40; cd ..   # free check
-cd fc && python3 ../lab.py forecast $(cat ../t_forecast) submit plan.csv | head -20; cd ..  # final
+cd fc && python3 ../lab.py forecast ../t_forecast check plan.csv | head -40; cd ..   # free check
+cd fc && python3 ../lab.py forecast ../t_forecast submit plan.csv | head -20; cd ..  # final
 setsid nohup bash fc_forever.sh > fc_forever.out 2>&1 &   # after level 4: farm until time_up
 tail -3 fc_forever.out
 ```
@@ -133,11 +66,11 @@ API: `…/maze/api/lab/stream/<task|start|sync|finish>`, `Bearer <ticket>`.
 Reply within the deadline (about 8 s). Wrong or missed answers cut reliability by 10% (floor 70%); 5 correct answers in a row raise it again. Later waves are worth more.
 
 ```bash
-python3 maze.py raw '{"t":"link","spot":"stream-2"}' | python3 -c "import json,sys;open('t_stream','w').write(json.load(sys.stdin)['ticket'])"
-python3 stream_client.py $(cat t_stream) test        # must be all right
-setsid nohup python3 -u stream_client.py $(cat t_stream) start > stream.out 2>&1 &
+python3 maze.py link stream-2            # saves t_stream
+python3 stream_client.py t_stream test        # must be all right
+setsid nohup python3 -u stream_client.py t_stream start > stream.out 2>&1 &
 grep -E "NOTICE|WRONG|HANDLER" -A1 stream.out | tail     # check often
-# crash → python3 stream_client.py $(cat t_stream) resume
+# crash → python3 stream_client.py t_stream resume
 ```
 **Every rule from the live practice stream (all handled in `rules.py`):**
 
@@ -234,5 +167,3 @@ The task gives `client_check {salt, sha256, type}`. Check `sha256(salt + answer)
 - A `while pgrep -f x` wait matched itself and hung forever.
 - regions.json was overwritten by small updates, so it's now `regions_full.json` (first init only).
 - Never found Bug bounty, Incident desk or the Archive door. Explore early toward unseen corners while the loops run.
-
-## 12. Source code (create each file in `~/roe/`)

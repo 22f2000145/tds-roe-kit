@@ -5,7 +5,14 @@ every non-movement event (announcements etc.), and the distinct-room count.
   python3 forensics.py grep WORD  -> raw messages containing WORD (e.g. keychain, lift, chai, temp)
   python3 forensics.py room NAME  -> where a room is (x,y,w,h) from regions.json"""
 import json, sys
-rows = [json.loads(l) for l in open("wslog.jsonl")]
+import os
+W = os.environ.get("MAZE_WORLD")
+rows = []
+for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wslog.jsonl")):
+    try: r = json.loads(l)
+    except Exception: continue                      # half-written last line
+    if W and r.get("world", W) != W: continue        # ignore logs from other worlds
+    rows.append(r)
 def walk(o):
     if isinstance(o, dict):
         yield o
@@ -16,7 +23,7 @@ if len(sys.argv) > 2 and sys.argv[1] == "grep":
     for r in rows:
         if sys.argv[2].lower() in r["data"].lower(): print(r["ist"], r["data"][:600])
 elif len(sys.argv) > 2 and sys.argv[1] == "room":
-    reg = json.load(open("regions_full.json"))
+    reg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "regions_full.json")))
     for o in walk(reg):
         if "name" in o and "w" in o and sys.argv[2].lower() in o["name"].lower(): print(o)
 else:

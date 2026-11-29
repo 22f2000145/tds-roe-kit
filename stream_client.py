@@ -5,14 +5,17 @@
   python3 stream_client.py TICKET resume   # reconnect to a running attempt (after a crash)
   python3 stream_client.py TICKET finish   # stop and bank marks
 rules.py is reloaded automatically whenever you save it, so edit it live when a notice arrives."""
-import sys, json, time, importlib, os, urllib.request, traceback
-B = "https://tds-network-games.sanand.workers.dev/maze/api/lab/stream/"
-TICKET, MODE = sys.argv[1], sys.argv[2]
-def api(action, body=None):
-    r = urllib.request.Request(B + action, data=json.dumps(body or {}).encode(),
-        headers={"User-Agent": "Mozilla/5.0 solver", "Content-Type": "application/json", "Authorization": "Bearer " + TICKET})
-    return json.loads(urllib.request.urlopen(r, timeout=10).read())
+import sys, json, time, importlib, os, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import BASE, http, ticket
+if len(sys.argv) < 3: sys.exit(__doc__)
+LAB = os.environ.get("STREAM_LAB", "stream")          # same client works if the API service desk uses another lab name
+B = f"{BASE}/maze/api/lab/{LAB}/"
+TICKET, MODE = ticket(sys.argv[1]), sys.argv[2]
+def api(action, body=None):
+    r = http(B + action, body or {}, bearer=TICKET, tries=3, timeout=10)
+    if r.get("http_error") == 401: print("!! ticket rejected (401): stand on the desk and `python3 maze.py link SPOT` again", flush=True)
+    return r
 import rules
 mtime = os.path.getmtime(rules.__file__)
 def reload_rules(history, state):
@@ -32,8 +35,10 @@ def run(body, seq, state):
     except Exception as e: print("HANDLER ERROR", seq, body, e, flush=True); return None
 
 if MODE == "test":
-    t = api("task"); print("RULES:", t["rules"]); sb = t["sandbox"]; st = {}; ok = n = 0
-    for i, (m, e) in enumerate(zip(sb["messages"], sb["expected"])):
+    t = api("task"); json.dump(t, open(f"task_{LAB}.json", "w"), indent=1)
+    print("RULES:", t.get("rules")); sb = t.get("sandbox") or {}; st = {}; ok = n = 0
+    if not sb: print("no sandbox in task; keys:", list(t)); sys.exit()
+    for i, (m, e) in enumerate(zip(sb.get("messages", []), sb.get("expected", []))):
         if "notice" in m: print("NOTICE:", m)
         out = run(m, i + 1, st)
         if not e: continue
@@ -45,13 +50,15 @@ if MODE == "test":
 if MODE == "finish": print(api("finish")); sys.exit()
 if MODE == "start": print(api("start")); time.sleep(2)
 after, pending, history, state = 0, {}, [], {}
-log = open("stream_log.jsonl", "a")
+log = open(f"stream_log_{time.strftime('%m%d_%H%M')}.jsonl", "a"); errs = 0
 while True:
     reload_rules(history, state)
-    try:
-        r = api("sync", {"after": after, "responses": [{"seq": s, "reply": v} for s, v in pending.items()], "deploy": {"version": 1}})
-    except Exception as e:
-        print("sync error", e, flush=True); time.sleep(1); continue
+    r = api("sync", {"after": after, "responses": [{"seq": s, "reply": v} for s, v in pending.items()], "deploy": {"version": 1}})
+    if "http_error" in r or "net_error" in r:
+        errs += 1; print("sync error", r, flush=True)
+        if r.get("http_error") in (401, 403, 404) and errs > 5: print("giving up: ticket/attempt is gone"); break
+        time.sleep(min(5, 0.5 * errs)); continue
+    errs = 0
     for x in r.get("results", []):
         pending.pop(x["seq"], None)
         if x.get("ok") is False: print("WRONG", json.dumps(x), flush=True)

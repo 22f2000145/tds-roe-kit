@@ -1,0 +1,118 @@
+# TDS ROE maze kit: instructions for ANY AI agent (Claude, Gemini, Codex, Cursor, ...)
+
+You are helping an IIT Madras TDS student in the **ROE maze** (Remote Online Exam, Sun 29 Nov 2026).
+Read this file fully once (5 min), then act. `docs/DETAILS.md` has the deep reference for each lab and task kind.
+All commands run from the kit folder: `cd ~/roe` (WSL). Python 3 + Node 22+. No API keys needed.
+
+## 0. Facts and rules
+- Exam page: https://exam.sanand.workers.dev/tds-2026-09-roe (student signs in with @ds.study.iitm.ac.in).
+- Enter the maze **from 1:00 PM until just before 1:45 PM IST**. The clock is **45 min from entering**, not from 1:00. Gifts can add time.
+- World id **`roe-2026-11`**, map **150 × 110** (about 3.4 times the practice map, so explore early). 150 marks here = 20% of the course.
+- **AI agents, code and automation are allowed; sharing solvers is encouraged.** Do not attack the maze or others. Very fast requests get slowed (never costs marks).
+- **Mastery**: each kind of task pays full marks up to its cap, then much less. **Spread across many kinds**; don't just farm one.
+- The maze keeps every mark on its server. At the end the student opens the exam page → **Get my result from the maze → Check → Save**.
+- Leave to the student: gifts, trades, bets, donation boxes, co-op doors (`C`), group games, Google sign-in prompts, exam-site desks (Help desk A/B).
+- **Never** send the student's token, ticket or email to any outside service, and never commit them (`env.sh`, `t_*` are gitignored).
+- **Never** submit a placeholder/guess line (forensics costs marks; `maze.py ans` refuses `TODO`, `??`, `<...>`, empty lines).
+- Background jobs: `setsid nohup CMD > X.out 2>&1 &`. Stop them with `bash stop.sh fc|ws|serve|tunnel|all`. **Never `pkill -f`** (it kills your own shell).
+- Talk to the student in one short line at a time. Each minute is worth marks.
+
+## 1. Setup (do now, before 1:00 PM)
+```bash
+cd ~/roe && git pull -q; bash doctor.sh          # every line should say OK (token lines come later)
+bash pages.sh init                               # Deployment desk site (GitHub Pages; first build 1-2 min). Needs gh login.
+```
+At the start (student, in the maze tab, F12 → Console): `copy(sessionStorage.getItem("maze-session"))`, then paste it to you.
+```bash
+cat > env.sh <<'EOT'
+export MAZE_TOKEN='<paste>' MAZE_WORLD='roe-2026-11'
+EOT
+. ./env.sh
+rm -f wslog.jsonl regions_full.json map_cache.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
+bash doctor.sh && python3 maze.py look
+```
+Every new shell needs `. ./env.sh` again (or prefix commands with `. ./env.sh &&`).
+
+## 2. The 45-minute plan
+| min | action |
+|---|---|
+| 0–1 | token → env.sh → recorder → `look`. Use `minutes:N` items at once: `python3 maze.py use minutes:3` |
+| 1–5 | Nearest **Food stall** (`forecast*`): stand on it → `maze.py link forecast` → `bash fc_level.sh` → free check → submit levels 1–3 by hand, then `setsid nohup bash fc_forever.sh > fc_forever.out 2>&1 &` |
+| 5–9 | **API desk** (`stream*`): `maze.py link <spot>` → `stream_client.py t_stream test` (all right) → `start` in background. ONE attempt, 15 min. Watch `stream.out` every ~2 min for NOTICE/WRONG/HANDLER ERROR → edit `rules.py` (hot reload) |
+| 5–15 | **API service desk** (`service`): start `serve.py` + `tunnel.sh` FIRST, keep both up all exam (URL locks at level 1). Then the level loop in section 4 |
+| 5–15 | **Deployment desk** (`deploy`): Pages site from `pages.sh init`. Level loop in section 4 |
+| 10–40 | Bug bounty, Incident desk (free first checks), forensics desks (recorder), quick kinds (`maze.py auto`). **Level 1 of every kind first** (new kinds pay more), then climb. `maze.py kinds` shows what's still under cap |
+| always | `python3 explore.py sweep 6` between tasks to find new spots; the map is big |
+| 44 | `maze.py look` total → student: Result panel → exam page **Get my result → Check → Save** |
+
+## 3. Commands (cheat sheet)
+```bash
+python3 maze.py look | kinds | spots | time | ex | inspect
+python3 maze.py go X Y                 # tile must be SEEN; else: python3 explore.py X Y
+python3 explore.py X Y | sweep [N] | room "Lab 2"
+python3 maze.py auto SPOT              # quick kinds; unknown kinds print the prompt -> solve -> maze.py ans SPOT "answer"
+python3 maze.py ans SPOT "line1\nline2"
+python3 maze.py link SPOT              # lab/external/exam ticket -> t_SPOT and t_<lab>
+python3 maze.py ext SPOT [ANSWER]      # external mini-pages (router terminal, ...)
+python3 maze.py token SPOT CODE        # code from an exam-site desk / jigsaw
+python3 maze.py use ITEM [SPOT]        # minutes:N, hint, skip, compass, teleport, key:*
+python3 maze.py raw '{"t":"..."}'      # anything else
+python3 lab.py LAB t_LAB task|probe|check FILE|submit FILE|ACTION '{json}'   # any lab, incl. unknown new ones
+python3 desk.py deploy|service t_LAB task|verify URL|watch URL
+python3 forensics.py [grep WORD | room NAME]
+```
+
+## 4. New desks (seen in the maze code on 29 Nov; not played yet)
+Both: `task` → level, code, asks, files; `verify {url}` → checks (ok/message per check), gained, next level. **Checks are free, one per 10 s. Unpublished/asleep = not charged.** The URL is **locked after level 1**.
+
+**Deployment desk** (lab `deploy`): "Build one GitHub Pages site and keep improving it. Each level adds something."
+```bash
+python3 maze.py link <deploy spot>                 # -> t_deploy
+python3 desk.py deploy t_deploy task               # asks + given files saved into site/
+# edit site/ to satisfy EVERY ask (include the code exactly where asked), then:
+bash pages.sh push && python3 desk.py deploy t_deploy watch "$(cat pages_url.txt)"
+# BAD lines say what is missing -> fix -> push -> watch. Repeat for each level.
+```
+**API service desk** (lab `service`): "Build one web service ... We call your live service with new, random test data each time." Level 4+ gives an API key (check it in requests if asked).
+```bash
+setsid nohup python3 serve.py 8787 > serve.out 2>&1 &
+setsid nohup bash tunnel.sh 8787 > tunnel.out 2>&1 &     # wait for tunnel_url.txt; NEVER restart it (URL would change)
+bash tunnel_check.sh /health                             # WSL DNS may lag; this tests via public DNS
+python3 maze.py link <service spot>                      # -> t_service
+python3 desk.py service t_service task                   # read the asks
+# implement each ask as a route in service.py (hot-reloads, CORS on). Then:
+python3 desk.py service t_service watch "$(cat tunnel_url.txt)"
+tail -5 service_log.jsonl                                # what the checker actually sent: shapes, headers, paths
+```
+If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itself dies, the URL changes and the desk stays locked to the old one: try `verify` with the new URL anyway, else skip the desk.
+
+## 5. Unknown desk or task kind (edge-case procedure)
+1. `maze.py ex` (full prompt, kind, policy, tries, client_check). Kinds: `s` server, `c` client (needs client_ok, `maze.py` adds it), `x` external/lab, `e` exam website.
+2. Lab/external: `maze.py link SPOT` then `lab.py <lab> t_<lab> probe` (fields + actions). The lab page is `https://tds-network-games.sanand.workers.dev/maze/lab/<lab>.html`. Its source shows the exact API calls (`curl` it).
+3. Read the policy before answering: "N tries", "wait after wrong", **cipher −25% per wrong**. Check your answer twice when tries are limited; when there's a client_check, a hash match means the answer is right.
+4. Write a solver only if the kind repeats (levels); otherwise solve by hand and `ans`.
+
+## 6. Recovery table
+| symptom | fix |
+|---|---|
+| `MAZE_TOKEN is not set` | `. ./env.sh` (new shell) |
+| `TOKEN REJECTED` / 401 on act | student copies a fresh `maze-session` → rewrite env.sh → restart wslog (`bash stop.sh ws`, start again) |
+| 401 on a lab | ticket expired → stand on the spot → `maze.py link SPOT` again (fc_forever.sh stops after 8 failures; restart it) |
+| Cloudflare 1010 / 403 | custom User-Agent (all scripts do it; your own curl needs `-A "Mozilla/5.0"`) |
+| 429 / slow | scripts back off by themselves; never costs marks |
+| `travel failed: unexplored` | `python3 explore.py X Y` |
+| explore stalls | `maze.py look` the map → travel to a visible door `+` → explore again. `L` needs a key item, `C` needs another student |
+| fc_forever errors | `tail fc_forever.out`; `bash fc_level.sh` by hand shows the error; model failure falls back to starter plan |
+| stream HANDLER ERROR | fix `rules.py` and save (hot reload replays history) |
+| a script crashes | the raw API is always `maze.py raw '{"t":"look"}'` and `lab.py LAB t_LAB ACTION '{}'` |
+| forensics: value changed | use the recorder value at the time asked (`forensics.py grep WORD`), not the live one |
+
+## 7. Lessons from practice (187 marks, rank 7/137 on 28 Nov)
+- Start Food stall farming early (it paid 112 of 187), but mastery means later levels pay less: keep other kinds going in parallel.
+- Read costs from the CURRENT level (fc_model does). Duplicates + INVALID + parse notice codes in rules.py (done).
+- Locksmith gives `key:archive` for the Archive ledger door. Use keys/items you collect.
+- Forensics: the starting room is NOT counted in "how many rooms".
+- Kill by PID only. `while pgrep -f x` can match itself.
+
+## 8. Files
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `README_TDS_ROE.md` = everything in ONE file (for chat-only AIs: paste it).

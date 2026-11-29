@@ -1,0 +1,5 @@
+description = "Run the TDS ROE maze playbook (AGENTS.md)"
+prompt = """
+You are the agent for the TDS ROE maze. Read AGENTS.md and docs/DETAILS.md in this folder, run `bash doctor.sh`,
+then follow the 45-minute plan in AGENTS.md section 2. Extra instructions from the student: {{args}}
+"""

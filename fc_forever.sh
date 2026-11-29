@@ -1,11 +1,21 @@
 #!/bin/bash
 # Food stall farm: every level = new task -> model -> submit. ~5 s and ~0.55 marks per level even past the cap.
-# Run:  setsid nohup bash fc_forever.sh > fc_forever.out 2>&1 &     Stop: kill the PID (do NOT use pkill -f, it can kill your own shell)
-cd ~/roe
-while true; do
+# Run:  setsid nohup bash fc_forever.sh > fc_forever.out 2>&1 &     Stop: kill $(cat fc_forever.pid)   (never pkill -f)
+# Safe: stops on time_up, on 8 errors in a row (bad ticket), or when the STOP file exists (touch ~/roe/STOP_FC).
+cd "$(dirname "$0")"; echo $$ > fc_forever.pid; rm -f STOP_FC
+[ -s t_forecast ] || { echo "no t_forecast: run  python3 maze.py link <forecast spot>  first"; exit 1; }
+fails=0; n=0
+while [ ! -e STOP_FC ]; do
   ./fc_level.sh >/dev/null 2>&1
-  out=$(cd ~/roe/fc && python3 ../lab.py forecast "$(cat ../t_forecast)" submit plan.csv 2>&1)
-  echo "$out" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('message') or d)" 2>/dev/null || echo "$out" | head -c 300
-  echo "$out" | grep -q time_up && { echo "TIME UP - stopping"; break; }
-  sleep 0.5
+  if [ ! -s fc/plan.csv ]; then fails=$((fails+1)); echo "$(date +%T) no plan (fail $fails)"; tail -c 300 fc/task.out
+  else
+    out=$(cd fc && timeout 60 python3 ../lab.py forecast ../t_forecast submit plan.csv 2>&1)
+    msg=$(echo "$out" | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('message') or d.get('error') or d)" 2>/dev/null || echo "$out" | head -c 300)
+    n=$((n+1)); echo "$(date +%T) #$n $msg"
+    echo "$out" | grep -qi 'time_up\|time is up\|game over' && { echo "TIME UP - stopping"; break; }
+    if echo "$out" | grep -q 'http_error\|net_error'; then fails=$((fails+1)); else fails=0; fi
+  fi
+  [ $fails -ge 8 ] && { echo "8 failures in a row - stopping (ticket expired? re-link and restart)"; break; }
+  sleep $((fails > 0 ? 3 : 0)).5
 done
+rm -f fc_forever.pid

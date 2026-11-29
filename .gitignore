@@ -1,5 +1,27 @@
-# secrets: maze session tokens / tickets
+# secrets: maze session tokens / tickets / personal env
 env.sh
 t_*
 .ticket_*
+ROE_EMAIL*
+# run-time logs and caches (personal game data)
 __pycache__/
+*.out
+*.pid
+wslog.jsonl
+stream_log_*.jsonl
+service_log.jsonl
+map_cache.json
+regions*.json
+task_*.json
+tunnel_url.txt
+fc/
+bin/
+STOP_FC
+logs.txt
+README_head.md
+site/
+.pages_repo
+pages_url.txt
+.last_verify_*
+serve.pid
+cloudflared.pid
