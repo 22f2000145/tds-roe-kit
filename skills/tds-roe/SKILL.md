@@ -9,6 +9,12 @@ The kit lives in `~/roe` (GitHub: 22f2000145/tds-roe-kit). This skill is the FIR
 `~/roe/AGENTS.md` completely (5 min), and `~/roe/docs/DETAILS.md` for the lab you are working on.
 
 ## Minute 0 (do these in order, at once)
+
+> **ROE 29 Nov, from the live exam page:** maze worth **250** (enter **1:00 to before 1:15 PM**: the maze API says `join_until 13:15`; you play 45 min from entering).
+> Plus 4 student tasks, **15 marks each, finish by 1:45 PM**: **Air Guitar** (webcam or KEYBOARD rhythm game, best round × 15),
+> **Sign Language** (fingerspell I LOVE AI in ASL on webcam), **Celebrity Selfie** (5 s video of you + a given Bollywood actor, any tools,
+> peer-voted), **Funny Singing** ("I love AI", up to 20 s audio, peer-voted). Each: Open → play → back on the exam page **Get my result → Check → Save**.
+> Agent runs the maze; the STUDENT does these 4 in other tabs during the maze (tell them at minute 1). Agent may help with tools (e.g. the selfie edit).
 1. `cd ~/roe && git pull -q && bash doctor.sh`
 2. Student pastes the token (maze tab console: `copy(sessionStorage.getItem("maze-session"))`). Write `env.sh`
    (`export MAZE_TOKEN='...' MAZE_WORLD='roe-2026-11'`), then `. ./env.sh`.

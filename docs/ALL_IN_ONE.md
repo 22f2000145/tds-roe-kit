@@ -17,8 +17,14 @@ Read this file fully once (5 min), then act. `docs/DETAILS.md` has the deep refe
 All commands run from the kit folder: `cd ~/roe` (WSL). Python 3 + Node 22+. No API keys needed.
 
 ## 0. Facts and rules
+
+> **ROE 29 Nov, from the live exam page:** maze worth **250** (enter **1:00 to before 1:15 PM**: the maze API says `join_until 13:15`; you play 45 min from entering).
+> Plus 4 student tasks, **15 marks each, finish by 1:45 PM**: **Air Guitar** (webcam or KEYBOARD rhythm game, best round × 15),
+> **Sign Language** (fingerspell I LOVE AI in ASL on webcam), **Celebrity Selfie** (5 s video of you + a given Bollywood actor, any tools,
+> peer-voted), **Funny Singing** ("I love AI", up to 20 s audio, peer-voted). Each: Open → play → back on the exam page **Get my result → Check → Save**.
+> Agent runs the maze; the STUDENT does these 4 in other tabs during the maze (tell them at minute 1). Agent may help with tools (e.g. the selfie edit).
 - Exam page: https://exam.sanand.workers.dev/tds-2026-09-roe (student signs in with @ds.study.iitm.ac.in).
-- Enter the maze **from 1:00 PM until just before 1:45 PM IST**. The clock is **45 min from entering**, not from 1:00. Gifts can add time.
+- Enter the maze **from 1:00 PM until just before 1:15 PM IST** (changed on exam day). The clock is **45 min from entering**, not from 1:00. Gifts can add time.
 - World id **`roe-2026-11`**, map **150 × 110** (about 3.4 times the practice map, so explore early). 150 marks here = 20% of the course.
 - **AI agents, code and automation are allowed; sharing solvers is encouraged.** Do not attack the maze or others. Very fast requests get slowed (never costs marks).
 - **Mastery**: each kind of task pays full marks up to its cap, then much less. **Spread across many kinds**; don't just farm one.

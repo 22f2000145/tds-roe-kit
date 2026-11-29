@@ -8,6 +8,12 @@
 
 ## PART A: INSTRUCTIONS FOR THE AI AGENT
 
+> **ROE 29 Nov, from the live exam page:** maze worth **250** (enter **1:00 to before 1:15 PM**: the maze API says `join_until 13:15`; you play 45 min from entering).
+> Plus 4 student tasks, **15 marks each, finish by 1:45 PM**: **Air Guitar** (webcam or KEYBOARD rhythm game, best round × 15),
+> **Sign Language** (fingerspell I LOVE AI in ASL on webcam), **Celebrity Selfie** (5 s video of you + a given Bollywood actor, any tools,
+> peer-voted), **Funny Singing** ("I love AI", up to 20 s audio, peer-voted). Each: Open → play → back on the exam page **Get my result → Check → Save**.
+> Agent runs the maze; the STUDENT does these 4 in other tabs during the maze (tell them at minute 1). Agent may help with tools (e.g. the selfie edit).
+
 ### A0. Acquire the skill FIRST (before any other action)
 1. **Claude Code:** invoke the skill **`tds-roe`**. If it isn't listed, run `cd ~/roe && bash install_skill.sh`, then invoke it.
 2. **Any other agent:** open and read [`skills/tds-roe/SKILL.md`](skills/tds-roe/SKILL.md) now (one page).
