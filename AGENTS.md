@@ -116,7 +116,7 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 
 ## 7b. Lessons from practice-v4 (29 Nov, 4 → 110 marks in one run)
 - **Observatory (one-way room):** the first time you see the room "Observatory", STOP on the `obs-obs` spot ("Observatory console")
-  → `python3 maze.py link obs-obs` → the student opens the URL **with F12 open (Console + Network tabs)** and notes: the 30 readings
+  → `python3 obs.py` (links it, prints headers/console/hidden values, saves to obs/) → the student ALSO opens the printed URL **with F12 open (Console + Network tabs)** and notes: the 30 readings
   (highest), the pressure in hPa, the calibration number (console log), the hidden crew code (page source/DOM), and the trace value
   (an HTTP **response header** in the Network tab). The door locks once you leave. The 5 `obs-*` debrief desks (2 tries each) are
   in the Debrief Room next door. Then take the lift `⇧` back to the Atrium. Don't let explore.py walk through it.
