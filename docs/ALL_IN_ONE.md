@@ -55,7 +55,7 @@ Labs don't need the avatar once linked, so never let exploring and solving take 
 |---|---|---|
 | 0–1 | — | token → env.sh → recorder → `python3 recon.py \| head -40` → `use minutes:N` items |
 | 1 | `setsid nohup python3 -u play.py > play.out 2>&1 &` | `tail -5 play.out; cat todo.txt` every 1–2 min |
-| 1–45 | walks to the nearest worthwhile spot, **solves server tasks on the way**, links every lab it passes (ticket → `t_<lab>`), starts fc_forever (stops at mastery 16) and the API desk (after a 100% sandbox test), captures the Observatory, explores ONE step only when nothing is within reach | as soon as `t_deploy` exists: **Deployment desk first** (advanced tasks pay most: P50 15 marks of 16; we got 0). Then `t_service`, `t_bugs`, `t_incident` (each about 16–19 marks to mastery), `todo.txt` unknown prompts, API desk notices |
+| 1–45 | walks to the nearest worthwhile spot, **solves server tasks on the way**, links every lab it passes (ticket → `t_<lab>`), starts fc_forever (stops at mastery 16) and the API desk (after a 100% sandbox test), captures the Observatory, explores when nothing is within reach AND takes a forced exploring step every 40 s even while tasks are near (`EXPLORE_EVERY`): exploring and solving run side by side | as soon as `t_deploy` exists: **Deployment desk first** (advanced tasks pay most: P50 15 marks of 16; we got 0). Then `t_service`, `t_bugs`, `t_incident` (each about 16–19 marks to mastery), `todo.txt` unknown prompts, API desk notices |
 | any | — | tell the **student** about `todo.txt` "For the STUDENT" items: gifts, **group games (join the queue EARLY: 12 marks)**, team doors, exam-site desks |
 | needs the avatar (forensics L2 inspect, archive door) | `bash stop.sh play` → do it by hand → start play.py again (its state is kept) | |
 | 44 | — | `maze.py look` → student: **Get my result → Check → Save** |
@@ -459,6 +459,7 @@ from maze import act, look, solve, answer
 
 DEADLINE = None
 if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.argv.index("--minutes") + 1])
+EXPLORE_EVERY = float(os.environ.get("EXPLORE_EVERY", "40"))   # seconds: forced explore step even when tasks are near
 REACH = 28              # max walking distance worth detouring for a task before exploring instead
 STATE = os.path.join(KIT, "play_state.json")
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
@@ -596,11 +597,17 @@ if __name__ == "__main__":
         cands = [(worth(s, here), s) for s in l.get("known_spots", [])]
         cands = sorted([c for c in cands if c[0] is not None], key=lambda c: c[0])
         board()
+        # SIDE BY SIDE: solving never starves exploring. At least one explore step every EXPLORE_EVERY seconds,
+        # even while tasks keep appearing nearby (new kinds are only found by seeing new squares).
+        if cands and time.time() - st.get("last_explore", 0) > EXPLORE_EVERY:
+            st["last_explore"] = time.time(); save()
+            if explore_step(): continue
         if cands:
             s = cands[0][1]; log(f"-> {s['id']} ({s.get('kind', '')}) at {s['x']},{s['y']}  [total {l.get('total')}]")
             try: handle(s)
             except Exception as ex: log("handle error", s.get("id"), ex); st["skip"][str(s["id"])] = time.time() + 120; save()
         else:
+            st["last_explore"] = time.time()
             if not explore_step(): log("nothing to do and nothing to explore"); time.sleep(5)
     board(); log("final total", look().get("total"))
 ```

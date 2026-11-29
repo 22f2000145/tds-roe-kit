@@ -14,7 +14,8 @@ The kit lives in `~/roe` (GitHub: 22f2000145/tds-roe-kit). This skill is the FIR
    (`export MAZE_TOKEN='...' MAZE_WORLD='roe-2026-11'`), then `. ./env.sh`.
    Check the world with `python3 maze.py time` (a number = right world). Practice worlds: see /maze/api/worlds.
 3. **Recorder NOW** (forensics asks about the first minutes): `rm -f wslog.jsonl; setsid nohup node wslog.mjs > wslog.out 2>&1 &`
-4. `setsid nohup python3 -u play.py > play.out 2>&1 &` (owns the avatar: explores + solves + links labs)
+4. `setsid nohup python3 -u play.py > play.out 2>&1 &` (owns the avatar: explores AND solves SIDE BY SIDE: solves tasks on the way,
+   forces an exploring step every 40 s, links labs). You work the labs in parallel through ticket files; never let exploring wait for solving.
 5. `python3 recon.py | head -40` (new spot types / one-way texts in today's maze code)
 
 ## Every 2 minutes

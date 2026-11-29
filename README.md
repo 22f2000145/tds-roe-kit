@@ -1,17 +1,100 @@
 # TDS ROE maze kit
 
-Scripts that help an AI agent (Claude Code, Gemini CLI, Codex, or any agent with a shell) play the
-**IIT Madras Tools in Data Science ROE maze**, together with the student.
-AI and automation are allowed in the ROE, and sharing solvers is encouraged (see the exam rules page).
-
-Tested in the practice mazes: **187 marks, rank 7 of 137** (28 Nov 2026).
-
-> ### 🤖 For AI agents: acquire the skill FIRST
-> Before anything else, load the **`tds-roe` skill**: Claude Code → invoke the skill `tds-roe`;
-> any other agent → read [`skills/tds-roe/SKILL.md`](skills/tds-roe/SKILL.md) (one page: minute-0 checklist, priorities, hard rules).
-> Then read [`AGENTS.md`](AGENTS.md) completely. Students: run `bash install_skill.sh` once so your agent has the skill.
+> ## 🤖 AI AGENT: STOP. READ THIS WHOLE SECTION BEFORE YOU DO ANYTHING.
+> You are an AI agent (Claude Code, Gemini CLI, Codex, Cursor, ChatGPT, ...) helping an IIT Madras TDS student
+> in the **ROE maze**. Everything you need is in this repository. **Do not guess or invent anything.** Follow the steps below in order.
 
 ---
+
+## PART A: INSTRUCTIONS FOR THE AI AGENT
+
+### A0. Acquire the skill FIRST (before any other action)
+1. **Claude Code:** invoke the skill **`tds-roe`**. If it isn't listed, run `cd ~/roe && bash install_skill.sh`, then invoke it.
+2. **Any other agent:** open and read [`skills/tds-roe/SKILL.md`](skills/tds-roe/SKILL.md) now (one page).
+3. Then read [`AGENTS.md`](AGENTS.md) **completely** (the full plan, commands, recovery table, lessons).
+   For a lab you're about to work on, read its section in [`docs/DETAILS.md`](docs/DETAILS.md).
+4. A chat-only AI (no shell) gets everything in [`docs/ALL_IN_ONE.md`](docs/ALL_IN_ONE.md).
+
+### A1. Anti-hallucination rules (break one of these and you lose marks)
+- **Use only the commands listed in A4.** They exist in this repo. If you're unsure what a script does, read its first 20 lines
+  (each script's docstring is its manual). **Never invent API endpoints, fields, spot ids or answers.**
+- **Every fact comes from a command's output**, never from memory: positions, marks, time left, spot ids, ticket files.
+  Before you say something worked, show the line of output that proves it (`Correct. +2 marks`, `gained`, `total`).
+- **Forensics answers come only from the recorder** (`python3 forensics.py ...`) or `python3 maze.py inspect`. If a value isn't
+  in the log, leave that line blank. **Never guess**: a wrong line costs marks, a blank one doesn't.
+- **Unknown task kind?** Follow AGENTS.md section 5 (read the prompt with `maze.py ex`, probe the lab, read the lab page's source).
+  Don't assume it works like a task you've seen before.
+- **If a command fails, read the error and use AGENTS.md section 6 (recovery table).** Don't retry blindly and don't report success.
+- Talk to the student in **one short line at a time**: what you're doing now, and what *they* must do (gifts, group games, Save).
+
+### A2. Minute 0 (the moment the student enters the maze)
+```bash
+cd ~/roe && git pull -q && bash doctor.sh                      # every line OK (token lines come after step 2)
+cat > env.sh <<'EOT'
+export MAZE_TOKEN='<token the student pasted>' MAZE_WORLD='roe-2026-11'
+EOT
+. ./env.sh && python3 maze.py time                              # a number = token and world are right
+rm -f wslog.jsonl; setsid nohup node wslog.mjs > wslog.out 2>&1 &     # RECORDER: start it NOW (forensics asks about minute 1)
+setsid nohup python3 -u play.py > play.out 2>&1 &                  # AVATAR LOOP: explores AND solves together (see A3)
+python3 recon.py | head -40                                       # new spot types / one-way rooms in today's maze code
+```
+The student gets the token from the maze tab: **F12 → Console →** `copy(sessionStorage.getItem("maze-session"))`.
+Every new shell needs `. ./env.sh` first.
+
+### A3. Explore and solve SIDE BY SIDE (the core of the plan)
+**Exploring and solving never take turns. They run at the same time, all game:**
+
+| who | does what, all 45 minutes |
+|---|---|
+| **`play.py`** (background; the ONLY process that moves the avatar) | walks to the nearest worthwhile task, **solves server tasks on the way**, links every lab it passes (saves ticket `t_<lab>`), captures the one-way Observatory automatically, and **takes an exploring step at least every 40 s even while tasks are nearby** (`EXPLORE_EVERY`), so new rooms and new task kinds keep turning up |
+| **you, the agent** (in parallel, through ticket files; labs don't need the avatar) | work the labs from `todo.txt`: Deployment desk, API desk, Bug bounty, Incident desk, Food stall, Puzzle table, unknown prompts. Tell the student about the "For the STUDENT" items |
+
+Every 1–2 minutes run:
+```bash
+tail -5 play.out; cat todo.txt; python3 maze.py kinds      # kinds = marks vs REAL mastery cap + kinds never scored
+```
+- **`play.out` silent for 60 s** → `bash stop.sh play; python3 explore.py sweep 30; setsid nohup python3 -u play.py > play.out 2>&1 &`
+- **You need the avatar** (forensics `inspect` in a named room, the archive door, a token at the Puzzle table) →
+  `bash stop.sh play` → do it → start play.py again (its state is kept).
+- **Goal: see 90%+ of the map** (P90 students saw 98%). Kinds you never find score 0. `maze.py kinds` lists the ones not scored yet.
+
+### A4. The only commands you need
+```bash
+python3 maze.py look | kinds | spots | time | ex | inspect     # state; ex = full prompt of the spot you stand on
+python3 maze.py go X Y          # travel (tile must be seen)   python3 explore.py X Y | sweep N | room "Name"
+python3 maze.py auto SPOT       # quick kinds auto-solved; unknown ones print the prompt
+python3 maze.py ans SPOT "line1\nline2"                         # answer (refuses placeholders)
+python3 maze.py link SPOT       # lab ticket -> t_<lab>          python3 maze.py token SPOT CODE
+python3 maze.py use ITEM        # minutes:N, skip, key:*, ...    python3 maze.py raw '{"t":"..."}'
+python3 lab.py LAB t_LAB task | probe | check FILE | submit FILE   # any lab (refuses a lab at mastery; --force)
+python3 desk.py deploy  t_deploy  task | watch "$(cat pages_url.txt)"     # Deployment desk (GitHub Pages)
+python3 desk.py service t_service task | watch "$(cat tunnel_url.txt)"    # API service desk
+bash pages.sh push              # publish site/ to GitHub Pages and wait for the build
+python3 csvsum.py site/sales.csv --json CODE site/maze/data.json          # deploy "publish data" level
+python3 stream_client.py t_stream test | start                  # API desk (one live attempt, 15 min; start EARLY)
+python3 jigsaw.py               # Puzzle table          python3 obs.py capture | answer   # Observatory (normally automatic)
+python3 forensics.py | grep WORD | room NAME                     # recorder timeline for forensics desks
+bash stop.sh play | fc | ws | serve | tunnel | all              # stop background jobs (NEVER pkill -f)
+```
+
+### A5. Priorities (from the practice reports: P50 31 marks, P90 128, top 238)
+1. **API desk (cap 24):** find it and start it in the **first 10 minutes** (it runs 15 min in the background).
+2. **Deployment desk (16):** level 1 = `<meta name="tds-maze" content="CODE">` in `site/index.html`, level 2 = `maze/data.json`.
+   Loop: `desk.py deploy t_deploy task` → edit `site/` → `bash pages.sh push` → `desk.py deploy t_deploy watch URL`.
+3. **Food stall, Bug bounty, Incident desk (16 each):** **stop at 16**. Past mastery a level pays about 10%.
+4. **Forensics (12), Observatory (5 desks), Group jigsaw (12, the STUDENT joins the queue early).**
+5. **Quick kinds, level 1 first:** network, checksum, sales, cipher (−25% per wrong answer), access log, exact change, locksmith (gives `key:archive`).
+**Rule: level 1 of many kinds beats many levels of one kind.**
+
+### A6. Hard rules
+- Never share, print to an outside service, or commit the token or tickets (`env.sh`, `t_*` are gitignored).
+- One-way rooms (Observatory ◉): capture everything before leaving (automatic). Read AGENTS.md section 4b before entering anything new.
+- Leave gifts, trades, dice, donations, co-op doors, group games and Google sign-ins to the **student**.
+- **At the end (minute 44):** the student opens the exam page → **Get my result from the maze → Check → Save**.
+
+---
+
+## PART B: FOR THE STUDENT
 
 ## Setup in 5 steps (about 10 minutes, do it BEFORE the exam)
 

@@ -20,6 +20,7 @@ from maze import act, look, solve, answer
 
 DEADLINE = None
 if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.argv.index("--minutes") + 1])
+EXPLORE_EVERY = float(os.environ.get("EXPLORE_EVERY", "40"))   # seconds: forced explore step even when tasks are near
 REACH = 28              # max walking distance worth detouring for a task before exploring instead
 STATE = os.path.join(KIT, "play_state.json")
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
@@ -157,10 +158,16 @@ if __name__ == "__main__":
         cands = [(worth(s, here), s) for s in l.get("known_spots", [])]
         cands = sorted([c for c in cands if c[0] is not None], key=lambda c: c[0])
         board()
+        # SIDE BY SIDE: solving never starves exploring. At least one explore step every EXPLORE_EVERY seconds,
+        # even while tasks keep appearing nearby (new kinds are only found by seeing new squares).
+        if cands and time.time() - st.get("last_explore", 0) > EXPLORE_EVERY:
+            st["last_explore"] = time.time(); save()
+            if explore_step(): continue
         if cands:
             s = cands[0][1]; log(f"-> {s['id']} ({s.get('kind', '')}) at {s['x']},{s['y']}  [total {l.get('total')}]")
             try: handle(s)
             except Exception as ex: log("handle error", s.get("id"), ex); st["skip"][str(s["id"])] = time.time() + 120; save()
         else:
+            st["last_explore"] = time.time()
             if not explore_step(): log("nothing to do and nothing to explore"); time.sleep(5)
     board(); log("final total", look().get("total"))
