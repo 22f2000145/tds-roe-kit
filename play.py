@@ -129,21 +129,26 @@ def board():
     open(os.path.join(KIT, "todo.txt"), "w").write("\n".join(lines) + "\n")
 
 
-BAD = set()          # frontier tiles the server would not route to (kept for the whole run: never retry them)
+BAD = {}             # unreachable frontier tiles -> time marked. Paths CHANGE, so each one is retried after BAD_TTL seconds
+BAD_TTL = 120
 
 
 def explore_step():
     import explore
     t = explore.tiles(); m = explore.me()
+    now = time.time()
+    for k in [k for k, v in BAD.items() if now - v > BAD_TTL]: BAD.pop(k)
     c = [p for p in explore.frontier(t) if p != m and p not in BAD]
-    if not c: return False
+    if not c:
+        log("no reachable frontier: wandering to refresh the map (paths may have changed)")
+        return explore.wander(BAD)
     def score(p):
         d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
         return -unk + 0.6 * abs(d - 10)
     best = min(c, key=score)
     ok = explore.step_to(best, BAD)
     seen = (look().get("you") or {}).get("explored")
-    log(f"explore -> {best} {'ok' if ok else 'unreachable (skipped from now on)'} | explored {seen}")
+    log(f"explore -> {best} {'ok' if ok else 'unreachable/changed (retry in 2 min)'} | explored {seen}")
     return True
 
 
@@ -169,5 +174,6 @@ if __name__ == "__main__":
             except Exception as ex: log("handle error", s.get("id"), ex); st["skip"][str(s["id"])] = time.time() + 120; save()
         else:
             st["last_explore"] = time.time()
-            if not explore_step(): log("nothing to do and nothing to explore"); time.sleep(5)
+            if not explore_step():
+                log("nothing reachable right now: clearing unreachable list, trying again (never stop)"); BAD.clear(); time.sleep(3)
     board(); log("final total", look().get("total"))

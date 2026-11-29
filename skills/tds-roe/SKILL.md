@@ -21,6 +21,8 @@ The kit lives in `~/roe` (GitHub: 22f2000145/tds-roe-kit). This skill is the FIR
 ## Every 2 minutes
 - `tail -5 play.out; cat todo.txt; python3 maze.py kinds` (kinds shows REAL mastery caps and the kinds never scored).
 - If play.out shows no new line for 60 s: `bash stop.sh play`, `python3 explore.py sweep 30`, then start play.py again.
+- **Paths change** (doors, map events): never stop on `no_route`/unknown paths. `maze.py go` explores there by itself, explore.py
+  forgets stale tiles and wanders, play.py retries unreachable squares after 2 min. Stuck by hand: `explore.py X Y` / `sweep 30` / lift ⇧.
 - **Never work a kind at mastery** (`lab.py` refuses with STOP; `--force` overrides). Switch to a kind with room.
 - Relay "For the STUDENT" items at once, above all **Group jigsaw (12 marks): join the queue early**.
 

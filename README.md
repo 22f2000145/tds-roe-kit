@@ -58,6 +58,18 @@ tail -5 play.out; cat todo.txt; python3 maze.py kinds      # kinds = marks vs RE
   `bash stop.sh play` → do it → start play.py again (its state is kept).
 - **Goal: see 90%+ of the map** (P90 students saw 98%). Kinds you never find score 0. `maze.py kinds` lists the ones not scored yet.
 
+#### Paths can change: NEVER stop on an unknown or blocked path
+The maze is not fixed: doors close and open, map events (📢, logged by the recorder) change routes, and the cached map can be stale.
+The scripts handle this by themselves, so **keep going and don't hand the problem back to the student**:
+- `maze.py go X Y`: if travel says `no_route` / `unexplored` / "Explore more first", it **explores toward X,Y by itself**
+  (`explore.py` frontier search), then tries the travel again.
+- `explore.py`: if a step doesn't move the avatar or the route is refused, it **forgets the stale tiles there** (they get re-seen)
+  and picks another frontier. With no reachable frontier it **wanders** to a far known square to refresh the map, instead of stopping.
+- `play.py`: an unreachable square is retried after 2 minutes (the path may have opened). With nothing reachable it clears the list
+  and keeps going. **It never stops by itself before the last minute.**
+- By hand: `python3 explore.py X Y` (explore toward a place), `python3 explore.py sweep 30` (open new areas),
+  a lift `⇧` to get out of a dead end, and `maze.py use key:...` for an `L` door. Never wait for a "known path".
+
 ### A4. The only commands you need
 ```bash
 python3 maze.py look | kinds | spots | time | ex | inspect     # state; ex = full prompt of the spot you stand on

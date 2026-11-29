@@ -60,6 +60,18 @@ Labs don't need the avatar once linked, so never let exploring and solving take 
 | needs the avatar (forensics L2 inspect, archive door) | `bash stop.sh play` → do it by hand → start play.py again (its state is kept) | |
 | 44 | — | `maze.py look` → student: **Get my result → Check → Save** |
 
+**Paths can change: NEVER stop on an unknown or blocked path**
+The maze is not fixed: doors close and open, map events (📢, logged by the recorder) change routes, and the cached map can be stale.
+The scripts handle this by themselves, so **keep going and don't hand the problem back to the student**:
+- `maze.py go X Y`: if travel says `no_route` / `unexplored` / "Explore more first", it **explores toward X,Y by itself**
+  (`explore.py` frontier search), then tries the travel again.
+- `explore.py`: if a step doesn't move the avatar or the route is refused, it **forgets the stale tiles there** (they get re-seen)
+  and picks another frontier. With no reachable frontier it **wanders** to a far known square to refresh the map, instead of stopping.
+- `play.py`: an unreachable square is retried after 2 minutes (the path may have opened). With nothing reachable it clears the list
+  and keeps going. **It never stops by itself before the last minute.**
+- By hand: `python3 explore.py X Y` (explore toward a place), `python3 explore.py sweep 30` (open new areas),
+  a lift `⇧` to get out of a dead end, and `maze.py use key:...` for an `L` door. Never wait for a "known path".
+
 **Mastery caps** (practice-v4 report; past the cap each mark needs about twice the work, so switch kinds):
 Food stall 16 · Bug bounty 16 · Incident 16 · Deployment 16 · API desk 24 · Forensics 12 · Group jigsaw 12 · Puzzle table 8 ·
 Network 6 · Checksum 6 · Sales 6 · Cipher 6 · Access log 5 · Exact change 1 · Locksmith 1. Top students had marks in 12–19 kinds.
@@ -133,8 +145,8 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
 | 401 on a lab | ticket expired → stand on the spot → `maze.py link SPOT` again (fc_forever.sh stops after 8 failures; restart it) |
 | Cloudflare 1010 / 403 | custom User-Agent (all scripts do it; your own curl needs `-A "Mozilla/5.0"`) |
 | 429 / slow | scripts back off by themselves; never costs marks |
-| `travel failed: unexplored` | `python3 explore.py X Y` |
-| explore stalls | `maze.py look` the map → travel to a visible door `+` → explore again. `L` needs a key item, `C` needs another student |
+| `travel failed: unexplored` / `no_route` | `maze.py go` now explores there by itself; else `python3 explore.py X Y`. Paths change: never wait for a known path |
+| explore stalls | it now forgets stale tiles and wanders by itself; if still stuck: `explore.py sweep 30`, a lift `⇧`, or a visible door `+`. `L` needs a key item, `C` needs another student |
 | fc_forever errors | `tail fc_forever.out`; `bash fc_level.sh` by hand shows the error; model failure falls back to starter plan |
 | stream HANDLER ERROR | fix `rules.py` and save (hot reload replays history) |
 | a script crashes | the raw API is always `maze.py raw '{"t":"look"}'` and `lab.py LAB t_LAB ACTION '{}'` |
@@ -568,21 +580,26 @@ def board():
     open(os.path.join(KIT, "todo.txt"), "w").write("\n".join(lines) + "\n")
 
 
-BAD = set()          # frontier tiles the server would not route to (kept for the whole run: never retry them)
+BAD = {}             # unreachable frontier tiles -> time marked. Paths CHANGE, so each one is retried after BAD_TTL seconds
+BAD_TTL = 120
 
 
 def explore_step():
     import explore
     t = explore.tiles(); m = explore.me()
+    now = time.time()
+    for k in [k for k, v in BAD.items() if now - v > BAD_TTL]: BAD.pop(k)
     c = [p for p in explore.frontier(t) if p != m and p not in BAD]
-    if not c: return False
+    if not c:
+        log("no reachable frontier: wandering to refresh the map (paths may have changed)")
+        return explore.wander(BAD)
     def score(p):
         d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
         return -unk + 0.6 * abs(d - 10)
     best = min(c, key=score)
     ok = explore.step_to(best, BAD)
     seen = (look().get("you") or {}).get("explored")
-    log(f"explore -> {best} {'ok' if ok else 'unreachable (skipped from now on)'} | explored {seen}")
+    log(f"explore -> {best} {'ok' if ok else 'unreachable/changed (retry in 2 min)'} | explored {seen}")
     return True
 
 
@@ -608,7 +625,8 @@ if __name__ == "__main__":
             except Exception as ex: log("handle error", s.get("id"), ex); st["skip"][str(s["id"])] = time.time() + 120; save()
         else:
             st["last_explore"] = time.time()
-            if not explore_step(): log("nothing to do and nothing to explore"); time.sleep(5)
+            if not explore_step():
+                log("nothing reachable right now: clearing unreachable list, trying again (never stop)"); BAD.clear(); time.sleep(3)
     board(); log("final total", look().get("total"))
 ```
 
@@ -686,6 +704,9 @@ def look():
     return act({"t": "look"})
 
 
+_explore_fallback = not os.environ.get("ROE_NO_EXPLORE_FALLBACK")
+
+
 def go(x, y, timeout=90):
     r = act({"t": "travel", "x": int(x), "y": int(y)})
     for _ in range(3):                                  # frozen by a trap / meeting: use a skip item or wait it out
@@ -698,8 +719,20 @@ def go(x, y, timeout=90):
         r = act({"t": "travel", "x": int(x), "y": int(y)})
     if "arrives_at" not in r:
         print("travel failed:", r)
-        if "unexplored" in json.dumps(r): print("-> tile not seen yet: python3 explore.py", x, y)
-        return None
+        if _explore_fallback and any(w in json.dumps(r).lower() for w in ("unexplored", "no_route", "not seen", "explore more")):
+            print("-> path unknown or changed: exploring toward", x, y, "by itself")
+            try:
+                import explore
+                explore.explore_to(int(x), int(y), maxhops=25)
+                you = (look().get("you") or {})
+                if abs(you.get("x", -99) - int(x)) + abs(you.get("y", -99) - int(y)) <= 1: return look()
+                r2 = act({"t": "travel", "x": int(x), "y": int(y)})
+                if "arrives_at" in r2: r = r2
+                else: return None
+            except Exception as ex:
+                print("explore fallback failed:", ex); return None
+        else:
+            return None
     t0 = time.time()
     while time.time() - t0 < timeout:
         time.sleep(1.0)
@@ -1263,9 +1296,29 @@ def me():
     y = look().get("you") or {}; return (y.get("x"), y.get("y"))
 
 
+def forget(p, radius=0):
+    """Paths can change (doors close, walls move): drop cached tiles around p so they are re-seen, not trusted."""
+    try:
+        c = json.load(open(MAPF)); cw = c.get(KEY, {})
+        for dx in range(-radius, radius + 1):
+            for dy in range(-radius, radius + 1): cw.pop(f"{p[0] + dx},{p[1] + dy}", None)
+        json.dump(c, open(MAPF + ".tmp", "w")); os.replace(MAPF + ".tmp", MAPF)
+    except Exception: pass
+
+
+def _bad_add(bad, p):
+    if isinstance(bad, dict): bad[p] = time.time()
+    else: bad.add(p)
+
+
 def step_to(p, bad):
+    """Travel toward p. On no_route / blocked / no progress: mark p bad AND forget the stale tiles around it (re-explored later)."""
+    start = me()
     r = act({"t": "travel", "x": p[0], "y": p[1]})
-    if "arrives_at" not in r: bad.add(p); return False
+    if "arrives_at" not in r:
+        _bad_add(bad, p)
+        if any(w in json.dumps(r).lower() for w in ("no_route", "unexplored", "blocked", "wall")): forget(p, 1)
+        return False
     t0 = time.time()
     while time.time() - t0 < 60:
         time.sleep(0.9)
@@ -1273,7 +1326,18 @@ def step_to(p, bad):
         if not you.get("moving"): break
         if _obs_pending(l):                       # passing through the Observatory: stop right here
             act({"t": "travel", "x": you.get("x"), "y": you.get("y")}); time.sleep(0.5); break
+    if me() == start: _bad_add(bad, p); forget(p, 1); return False      # did not move: path changed under us
     return True
+
+
+def wander(bad=None):
+    """No frontier left (or all unreachable): walk to a far known floor tile. Moving refreshes the map around us, which
+    reveals changed paths/new doors. Never just stop."""
+    import random
+    t = tiles(); m = me(); bad = bad if bad is not None else set()
+    c = [p for p, ch in t.items() if ch in ".+?*$" and p not in bad and abs(p[0] - m[0]) + abs(p[1] - m[1]) > 15]
+    if not c: return False
+    return step_to(random.choice(sorted(c, key=lambda p: -(abs(p[0] - m[0]) + abs(p[1] - m[1])))[:20]), bad)
 
 
 def _obs_pending(l):
@@ -1295,6 +1359,13 @@ def one_way_guard():
 
 
 def explore_to(gx, gy, maxhops=40):
+    import maze as _m
+    old, _m._explore_fallback = _m._explore_fallback, False      # go() inside must not call back into explore_to
+    try: return _explore_to(gx, gy, maxhops)
+    finally: _m._explore_fallback = old
+
+
+def _explore_to(gx, gy, maxhops=40):
     bad = set(); before = {s.get("id") for s in look().get("known_spots", [])}
     for _ in range(maxhops):
         if one_way_guard(): break
@@ -1302,9 +1373,12 @@ def explore_to(gx, gy, maxhops=40):
         if abs(m[0] - gx) + abs(m[1] - gy) <= 1: break
         if (gx, gy) in t and t[(gx, gy)] not in BLOCK and (gx, gy) not in bad:
             if go(gx, gy): break
-            bad.add((gx, gy))
+            bad.add((gx, gy)); forget((gx, gy), 1)          # cached path is stale (map changed): re-see it
         c = [p for p in frontier(t) if p not in bad and p != m] or [p for p, ch in t.items() if ch not in BLOCK and p not in bad and p != m]
-        if not c: print("no frontier left"); break
+        if not c:
+            print("no frontier left: wandering to refresh the map"); bad.clear() if isinstance(bad, set) else None
+            if not wander(): break
+            continue
         best = min(c, key=lambda p: abs(p[0] - gx) + abs(p[1] - gy) + 0.3 * (abs(p[0] - m[0]) + abs(p[1] - m[1])))
         step_to(best, bad)
     report(before)
@@ -1315,7 +1389,10 @@ def sweep(n=6):
     for _ in range(n):
         if one_way_guard(): break
         m = me(); c = [p for p in frontier(tiles()) if p not in bad and p != m]
-        if not c: print("map fully explored"); break
+        if not c:
+            print("no reachable frontier: wandering to refresh the map (paths may have changed)")
+            if not wander(bad): print("nothing left to try"); break
+            continue
         t = tiles()
         def score(p):                    # prefer edges facing lots of unknown space, 6-25 steps away
             d = abs(p[0] - m[0]) + abs(p[1] - m[1])

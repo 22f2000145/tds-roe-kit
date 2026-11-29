@@ -52,6 +52,18 @@ Labs don't need the avatar once linked, so never let exploring and solving take 
 | needs the avatar (forensics L2 inspect, archive door) | `bash stop.sh play` → do it by hand → start play.py again (its state is kept) | |
 | 44 | — | `maze.py look` → student: **Get my result → Check → Save** |
 
+**Paths can change: NEVER stop on an unknown or blocked path**
+The maze is not fixed: doors close and open, map events (📢, logged by the recorder) change routes, and the cached map can be stale.
+The scripts handle this by themselves, so **keep going and don't hand the problem back to the student**:
+- `maze.py go X Y`: if travel says `no_route` / `unexplored` / "Explore more first", it **explores toward X,Y by itself**
+  (`explore.py` frontier search), then tries the travel again.
+- `explore.py`: if a step doesn't move the avatar or the route is refused, it **forgets the stale tiles there** (they get re-seen)
+  and picks another frontier. With no reachable frontier it **wanders** to a far known square to refresh the map, instead of stopping.
+- `play.py`: an unreachable square is retried after 2 minutes (the path may have opened). With nothing reachable it clears the list
+  and keeps going. **It never stops by itself before the last minute.**
+- By hand: `python3 explore.py X Y` (explore toward a place), `python3 explore.py sweep 30` (open new areas),
+  a lift `⇧` to get out of a dead end, and `maze.py use key:...` for an `L` door. Never wait for a "known path".
+
 **Mastery caps** (practice-v4 report; past the cap each mark needs about twice the work, so switch kinds):
 Food stall 16 · Bug bounty 16 · Incident 16 · Deployment 16 · API desk 24 · Forensics 12 · Group jigsaw 12 · Puzzle table 8 ·
 Network 6 · Checksum 6 · Sales 6 · Cipher 6 · Access log 5 · Exact change 1 · Locksmith 1. Top students had marks in 12–19 kinds.
@@ -125,8 +137,8 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
 | 401 on a lab | ticket expired → stand on the spot → `maze.py link SPOT` again (fc_forever.sh stops after 8 failures; restart it) |
 | Cloudflare 1010 / 403 | custom User-Agent (all scripts do it; your own curl needs `-A "Mozilla/5.0"`) |
 | 429 / slow | scripts back off by themselves; never costs marks |
-| `travel failed: unexplored` | `python3 explore.py X Y` |
-| explore stalls | `maze.py look` the map → travel to a visible door `+` → explore again. `L` needs a key item, `C` needs another student |
+| `travel failed: unexplored` / `no_route` | `maze.py go` now explores there by itself; else `python3 explore.py X Y`. Paths change: never wait for a known path |
+| explore stalls | it now forgets stale tiles and wanders by itself; if still stuck: `explore.py sweep 30`, a lift `⇧`, or a visible door `+`. `L` needs a key item, `C` needs another student |
 | fc_forever errors | `tail fc_forever.out`; `bash fc_level.sh` by hand shows the error; model failure falls back to starter plan |
 | stream HANDLER ERROR | fix `rules.py` and save (hot reload replays history) |
 | a script crashes | the raw API is always `maze.py raw '{"t":"look"}'` and `lab.py LAB t_LAB ACTION '{}'` |

@@ -69,6 +69,9 @@ def look():
     return act({"t": "look"})
 
 
+_explore_fallback = not os.environ.get("ROE_NO_EXPLORE_FALLBACK")
+
+
 def go(x, y, timeout=90):
     r = act({"t": "travel", "x": int(x), "y": int(y)})
     for _ in range(3):                                  # frozen by a trap / meeting: use a skip item or wait it out
@@ -81,8 +84,20 @@ def go(x, y, timeout=90):
         r = act({"t": "travel", "x": int(x), "y": int(y)})
     if "arrives_at" not in r:
         print("travel failed:", r)
-        if "unexplored" in json.dumps(r): print("-> tile not seen yet: python3 explore.py", x, y)
-        return None
+        if _explore_fallback and any(w in json.dumps(r).lower() for w in ("unexplored", "no_route", "not seen", "explore more")):
+            print("-> path unknown or changed: exploring toward", x, y, "by itself")
+            try:
+                import explore
+                explore.explore_to(int(x), int(y), maxhops=25)
+                you = (look().get("you") or {})
+                if abs(you.get("x", -99) - int(x)) + abs(you.get("y", -99) - int(y)) <= 1: return look()
+                r2 = act({"t": "travel", "x": int(x), "y": int(y)})
+                if "arrives_at" in r2: r = r2
+                else: return None
+            except Exception as ex:
+                print("explore fallback failed:", ex); return None
+        else:
+            return None
     t0 = time.time()
     while time.time() - t0 < timeout:
         time.sleep(1.0)
