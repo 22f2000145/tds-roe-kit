@@ -6,6 +6,11 @@ AI and automation are allowed in the ROE, and sharing solvers is encouraged (see
 
 Tested in the practice mazes: **187 marks, rank 7 of 137** (28 Nov 2026).
 
+> ### 🤖 For AI agents: acquire the skill FIRST
+> Before anything else, load the **`tds-roe` skill**: Claude Code → invoke the skill `tds-roe`;
+> any other agent → read [`skills/tds-roe/SKILL.md`](skills/tds-roe/SKILL.md) (one page: minute-0 checklist, priorities, hard rules).
+> Then read [`AGENTS.md`](AGENTS.md) completely. Students: run `bash install_skill.sh` once so your agent has the skill.
+
 ---
 
 ## Setup in 5 steps (about 10 minutes, do it BEFORE the exam)
@@ -27,6 +32,8 @@ Check: `python3 --version` (3.10+) and `node --version` (v22+).
 ```bash
 git clone https://github.com/22f2000145/tds-roe-kit.git ~/roe
 cd ~/roe
+bash install_skill.sh      # gives your AI agent the tds-roe skill (it loads this FIRST)
+pip install --user --break-system-packages pillow chess    # Puzzle table solver, chess helper
 bash doctor.sh
 ```
 Every line should say **OK**. A line that says **FIX** also tells you what to run.
@@ -44,7 +51,7 @@ claude      # Claude Code: reads CLAUDE.md automatically (it loads AGENTS.md)
 gemini      # Gemini CLI: reads GEMINI.md automatically; you can also type /roe
 codex       # Codex and most other agents read AGENTS.md
 ```
-Then tell it: **"Read AGENTS.md. The ROE starts at 1 PM. Run doctor.sh and get ready."**
+Then tell it: **"Load the tds-roe skill first, then read AGENTS.md. The ROE starts at 1 PM. Run doctor.sh and get ready."**
 
 > If your AI only has a chat window (Gemini web, ChatGPT, ...), upload or paste
 > [`docs/ALL_IN_ONE.md`](docs/ALL_IN_ONE.md). It holds the instructions and all the code in one file.
@@ -92,6 +99,9 @@ Then tell it: **"Read AGENTS.md. The ROE starts at 1 PM. Run doctor.sh and get r
 | `serve.py`, `service.py`, `tunnel.sh`, `tunnel_check.sh` | Your own public web service, through a Cloudflare tunnel |
 | `common.py` | Shared HTTP code (retries, error messages) |
 | `router.py`, `term.sh` | Router terminal task |
+| `jigsaw.py` | Puzzle table solver (level 1; rotation levels are hit-and-miss) |
+| `csvsum.py` | CSV totals / top item, writes the Deployment desk `maze/data.json` |
+| `install_skill.sh`, `skills/tds-roe/SKILL.md` | The agent skill (load FIRST) |
 | `tests/`, `samples/` | Offline tests and practice data |
 | `build_readme.py` | Rebuilds `docs/ALL_IN_ONE.md` after a change |
 </details>

@@ -5,7 +5,7 @@
   python3 explore.py room NAME  -> walk into a room by name (needs regions_full.json from wslog.mjs)
 Map: # wall, . floor, + door, L locked (needs key), C co-op door (needs another student), ? task, * solved, $ gift."""
 import sys, json, time, os
-from maze import act, go, look, MAPF, WORLD
+from maze import act, go, look, MAPF, WORLD, KEY
 from common import KIT
 
 BLOCK = set("#LC !")         # not walkable for us (L needs a key, C needs a partner, ! is a trap)
@@ -14,7 +14,7 @@ N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 def tiles():
     look()                                                  # refresh cache
-    c = json.load(open(MAPF)).get(WORLD, {}) if os.path.exists(MAPF) else {}
+    c = json.load(open(MAPF)).get(KEY, {}) if os.path.exists(MAPF) else {}
     return {tuple(map(int, k.split(","))): v for k, v in c.items()}
 
 
@@ -42,7 +42,7 @@ def step_to(p, bad):
 def _obs_pending(l):
     if os.environ.get("ROE_NO_OBS_GUARD"): return False
     ans = os.path.join(KIT, "obs_answers.json")
-    if os.path.exists(ans) and json.load(open(ans)).get("world") == WORLD: return False
+    if os.path.exists(ans) and json.load(open(ans)).get("key") == KEY: return False
     return any(s.get("type") == "observe" for s in l.get("known_spots", [])) or (l.get("region") or {}).get("type") == "observatory"
 
 

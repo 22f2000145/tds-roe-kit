@@ -23,7 +23,7 @@ if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.arg
 REACH = 28              # max walking distance worth detouring for a task before exploring instead
 STATE = os.path.join(KIT, "play_state.json")
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
-if st.get("world") != maze.WORLD: st = {"world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
+if st.get("key") != maze.KEY: st = {"key": maze.KEY, "world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
 def save(): json.dump(st, open(STATE, "w"), indent=1)
 
 STUDENT_TYPES = {"perk", "dice", "donation", "jukebox", "trap", "exit"}
@@ -86,7 +86,7 @@ def handle(s):
     e = act({"t": "examine"}); sp = e.get("spot") or {}
     if not sp: st["skip"][sid] = time.time() + 60; save(); return
     if sp.get("group"):
-        st["student"][sid] = f"GROUP GAME at {s['x']},{s['y']} ({sp.get('marks')} marks): join the queue EARLY in the browser"; save(); return
+        st["student"][sid] = f"GROUP GAME at {s['x']},{s['y']} ({sp.get('marks')} marks): join the queue EARLY in the browser"; st["skip"][sid] = time.time() + 10 ** 6; save(); return
     if sp.get("mastery") is not None and float(sp.get("family_marks") or 0) >= float(sp["mastery"]):
         log(f"{sid}: family at mastery ({sp.get('family_marks')}/{sp.get('mastery')}) -> skip"); st["skip"][sid] = time.time() + 10 ** 6; save(); return
     if sp.get("status") != "open" or (sp.get("cooldown_until") or 0) / 1000 > time.time():
@@ -101,6 +101,7 @@ def handle(s):
         if lab in AUTO_LABS: start_workers(lab)
         elif lab == "ext":                                                   # small external pages (terminal, jigsaw, ...)
             st["manual"][sid] = f"external task: python3 maze.py ext {sid}"; save()
+        elif lab == "jigsaw": st["manual"][sid] = "Puzzle table: python3 jigsaw.py -> stand on it -> python3 maze.py token jigsaw \"$(cat jigsaw_code.txt)\""; save()
         else: st["manual"][sid] = f"lab {lab}: python3 lab.py {lab} t_{lab} task  (see AGENTS.md)"; save()
         return
     if kind == "e":
@@ -127,15 +128,22 @@ def board():
     open(os.path.join(KIT, "todo.txt"), "w").write("\n".join(lines) + "\n")
 
 
+BAD = set()          # frontier tiles the server would not route to (kept for the whole run: never retry them)
+
+
 def explore_step():
     import explore
     t = explore.tiles(); m = explore.me()
-    c = [p for p in explore.frontier(t) if p != m]
+    c = [p for p in explore.frontier(t) if p != m and p not in BAD]
     if not c: return False
     def score(p):
         d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
         return -unk + 0.6 * abs(d - 10)
-    explore.step_to(min(c, key=score), set()); return True
+    best = min(c, key=score)
+    ok = explore.step_to(best, BAD)
+    seen = (look().get("you") or {}).get("explored")
+    log(f"explore -> {best} {'ok' if ok else 'unreachable (skipped from now on)'} | explored {seen}")
+    return True
 
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ def capture():
     e = maze.act({"t": "examine"}); sp = e.get("spot") or (maze.look().get("here") or {})
     if sp.get("type") != "observe": print("not on the console? examine gave:", json.dumps(e)[:400]); return None
     json.dump(sp, open(os.path.join(KIT, "obs_raw.json"), "w"), indent=1)
-    out = {"world": maze.WORLD, "spot": sp.get("id"), "raw_keys": list(sp)}
+    out = {"world": maze.WORLD, "key": maze.KEY, "spot": sp.get("id"), "raw_keys": list(sp)}
     xs = decode(sp.get("stream"))
     if isinstance(xs, dict): xs = xs.get("readings") or xs.get("values") or list(xs.values())
     if xs is not None:
@@ -110,6 +110,7 @@ def family(sid):
 def answer():
     if not os.path.exists(ANS): print("no obs_answers.json: run capture while inside the Observatory"); return
     out = json.load(open(ANS)); l = maze.look()
+    if out.get("key", maze.KEY) != maze.KEY: print("obs_answers.json is from another world/account: run capture again inside the Observatory"); return
     desks = [s for s in l.get("known_spots", []) if family(str(s.get("id"))) and s.get("status") != "solved"]
     if not desks: print("no unsolved obs-* desks visible: explore the Debrief room next to the Observatory"); return
     for d in desks:

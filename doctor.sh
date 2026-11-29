@@ -4,6 +4,8 @@ cd "$(dirname "$0")"
 ok(){ echo "OK   $*"; }; bad(){ echo "FIX  $*"; }
 command -v python3 >/dev/null && ok "python3 $(python3 -V 2>&1)" || bad "install python3"
 python3 -c "import numpy, pandas" 2>/dev/null && ok "numpy+pandas" || bad "pip install --user --break-system-packages numpy pandas"
+python3 -c "import PIL" 2>/dev/null && ok "pillow (jigsaw.py)" || echo "WARN pip install --user --break-system-packages pillow  (Puzzle table solver)"
+[ -f ~/.claude/skills/tds-roe/SKILL.md ] && cmp -s ~/.claude/skills/tds-roe/SKILL.md skills/tds-roe/SKILL.md && ok "agent skill tds-roe installed + current" || bad "bash install_skill.sh   (agents must load the skill FIRST)"
 v=$(node -e 'console.log(process.versions.node.split(".")[0])' 2>/dev/null); [ "${v:-0}" -ge 22 ] && ok "node $v" || bad "need node 22+ (built-in WebSocket)"
 { command -v cloudflared || [ -x ~/dropzone/bin/cloudflared ] || [ -x ./bin/cloudflared ]; } >/dev/null 2>&1 && ok "cloudflared (tunnel.sh)" || echo "WARN cloudflared missing: tunnel.sh will download it"
 python3 tests/test_offline.py >/tmp/roe_test.$$ 2>&1 && ok "offline tests: $(tail -1 /tmp/roe_test.$$)" || { bad "offline tests failed:"; tail -15 /tmp/roe_test.$$; }

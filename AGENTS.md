@@ -1,6 +1,10 @@
 # TDS ROE maze kit: instructions for ANY AI agent (Claude, Gemini, Codex, Cursor, ...)
 
 You are helping an IIT Madras TDS student in the **ROE maze** (Remote Online Exam, Sun 29 Nov 2026).
+
+> **STEP 0 for every agent: acquire the skill first.** Claude Code: invoke the `tds-roe` skill (install it once with
+> `bash install_skill.sh`). Other agents: read `skills/tds-roe/SKILL.md` now; it is the 1-page minute-0 checklist. Then read this file.
+
 Read this file fully once (5 min), then act. `docs/DETAILS.md` has the deep reference for each lab and task kind.
 All commands run from the kit folder: `cd ~/roe` (WSL). Python 3 + Node 22+. No API keys needed.
 
@@ -13,7 +17,7 @@ All commands run from the kit folder: `cd ~/roe` (WSL). Python 3 + Node 22+. No 
 - The maze keeps every mark on its server. At the end the student opens the exam page → **Get my result from the maze → Check → Save**.
 - Leave to the student: gifts, trades, bets, donation boxes, co-op doors (`C`), group games, Google sign-in prompts, exam-site desks (Help desk A/B).
 - **Never** send the student's token, ticket or email to any outside service, and never commit them (`env.sh`, `t_*` are gitignored).
-- **Never** submit a placeholder/guess line (forensics costs marks; `maze.py ans` refuses `TODO`, `??`, `<...>`, empty lines).
+- **Never** submit a placeholder/guess line (forensics costs marks; `maze.py ans` refuses `TODO`, `??`, `<...>`, empty lines). If you truly don't know one forensics line, send it blank with `maze.py raw '{"t":"answer","spot":"ID","answer":"a\n\nc"}'` (the other lines still score).
 - Background jobs: `setsid nohup CMD > X.out 2>&1 &`. Stop them with `bash stop.sh fc|ws|serve|tunnel|all`. **Never `pkill -f`** (it kills your own shell).
 - Talk to the student in one short line at a time. Each minute is worth marks.
 
@@ -28,7 +32,7 @@ cat > env.sh <<'EOT'
 export MAZE_TOKEN='<paste>' MAZE_WORLD='roe-2026-11'
 EOT
 . ./env.sh
-rm -f wslog.jsonl regions_full.json map_cache.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
+rm -f wslog.jsonl regions_full.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
 bash doctor.sh && python3 maze.py look
 python3 recon.py | head -40      # what the maze code can do TODAY: spot types, labs, hidden-data tricks, one-way texts
 ```
@@ -154,5 +158,22 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
 - **Deployment desk** level 1 = a GitHub Pages index.html with `<meta name="tds-maze" content="<code>">` in `<head>`. Run `bash pages.sh init` BEFORE the exam.
 - `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
 
+## 7c. Lessons from practice-v4, second account (29 Nov, 40 → 98 marks, rank 77/459; P50 31, P90 128)
+- **Map cache, play state and Observatory answers are now kept per world AND account** (`maze.KEY`). Before this fix a 2nd account
+  on the same world reused the 1st account's map: travel failed with `no_route` and play.py silently retried the same tile forever.
+  play.py now logs every explore step and never retries an unreachable tile. **If play.out is silent for 60 s, act** (SKILL.md).
+- **Exploration decides the score.** We saw 53% of the map (P90 98%) and never found the API desk (24), cipher, checksum, access log
+  or exact change. Keep the avatar moving all game; `python3 maze.py kinds` lists kinds never scored: go and find them.
+- **Stop at mastery.** Bug bounty work worth 39.8 marks paid 19.7. `lab.py` now refuses task/check/submit on a capped lab (`--force` overrides),
+  and `maze.py kinds` shows the REAL mastery cap (the old 'cap' column was one level's marks and was misleading).
+- **Start the recorder at minute 0.** Forensics L3 asked about an announcement at 11:20:00; the recorder started at 11:20:38, so that line was lost.
+- **Forensics L1–L4 went 3/3, 3/3, 2/3, 3/3** with forensics.py + inspect. Count rooms in the timeline INCLUDING the start room when the question says so.
+- **Puzzle table:** `python3 jigsaw.py` (preview image is a decoy). L1 solved; L2 (rotation) not: cap it at 3 checks and move on.
+- **Network desk** auto-solves L1–L4 (hex IP, CIDR count, overlap, longest-prefix route); L5 (gateway not in subnet) needs a hand answer.
+- **Deployment desk L2** = publish `maze/data.json` from the given CSV: `python3 csvsum.py site/sales.csv --json CODE site/maze/data.json` → check keys against the ask → `bash pages.sh push` → `desk.py deploy t_deploy watch URL`.
+- **Report hints for the final ROE** (maze.js `ROE_SECRETS`): selfie video, composing with instruments, singing, chess, sign language.
+  Expect media tasks to be student-side; for chess `python-chess` is installed (`sudo apt install stockfish` gives an engine).
+  The Radio Room jukebox plays songs; the recorder logs `radio` events (forensics may ask which song played).
+
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `jigsaw.py` Puzzle table · `csvsum.py` CSV facts (deploy data.json) · `install_skill.sh` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).

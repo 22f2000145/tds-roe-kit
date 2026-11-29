@@ -9,6 +9,10 @@
 
 
 You are helping an IIT Madras TDS student in the **ROE maze** (Remote Online Exam, Sun 29 Nov 2026).
+
+> **STEP 0 for every agent: acquire the skill first.** Claude Code: invoke the `tds-roe` skill (install it once with
+> `bash install_skill.sh`). Other agents: read `skills/tds-roe/SKILL.md` now; it is the 1-page minute-0 checklist. Then read this file.
+
 Read this file fully once (5 min), then act. `docs/DETAILS.md` has the deep reference for each lab and task kind.
 All commands run from the kit folder: `cd ~/roe` (WSL). Python 3 + Node 22+. No API keys needed.
 
@@ -21,7 +25,7 @@ All commands run from the kit folder: `cd ~/roe` (WSL). Python 3 + Node 22+. No 
 - The maze keeps every mark on its server. At the end the student opens the exam page → **Get my result from the maze → Check → Save**.
 - Leave to the student: gifts, trades, bets, donation boxes, co-op doors (`C`), group games, Google sign-in prompts, exam-site desks (Help desk A/B).
 - **Never** send the student's token, ticket or email to any outside service, and never commit them (`env.sh`, `t_*` are gitignored).
-- **Never** submit a placeholder/guess line (forensics costs marks; `maze.py ans` refuses `TODO`, `??`, `<...>`, empty lines).
+- **Never** submit a placeholder/guess line (forensics costs marks; `maze.py ans` refuses `TODO`, `??`, `<...>`, empty lines). If you truly don't know one forensics line, send it blank with `maze.py raw '{"t":"answer","spot":"ID","answer":"a\n\nc"}'` (the other lines still score).
 - Background jobs: `setsid nohup CMD > X.out 2>&1 &`. Stop them with `bash stop.sh fc|ws|serve|tunnel|all`. **Never `pkill -f`** (it kills your own shell).
 - Talk to the student in one short line at a time. Each minute is worth marks.
 
@@ -36,7 +40,7 @@ cat > env.sh <<'EOT'
 export MAZE_TOKEN='<paste>' MAZE_WORLD='roe-2026-11'
 EOT
 . ./env.sh
-rm -f wslog.jsonl regions_full.json map_cache.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
+rm -f wslog.jsonl regions_full.json; setsid nohup node wslog.mjs > wslog.out 2>&1 &   # RECORDER, minute 0
 bash doctor.sh && python3 maze.py look
 python3 recon.py | head -40      # what the maze code can do TODAY: spot types, labs, hidden-data tricks, one-way texts
 ```
@@ -162,8 +166,25 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
 - **Deployment desk** level 1 = a GitHub Pages index.html with `<meta name="tds-maze" content="<code>">` in `<head>`. Run `bash pages.sh init` BEFORE the exam.
 - `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
 
+## 7c. Lessons from practice-v4, second account (29 Nov, 40 → 98 marks, rank 77/459; P50 31, P90 128)
+- **Map cache, play state and Observatory answers are now kept per world AND account** (`maze.KEY`). Before this fix a 2nd account
+  on the same world reused the 1st account's map: travel failed with `no_route` and play.py silently retried the same tile forever.
+  play.py now logs every explore step and never retries an unreachable tile. **If play.out is silent for 60 s, act** (SKILL.md).
+- **Exploration decides the score.** We saw 53% of the map (P90 98%) and never found the API desk (24), cipher, checksum, access log
+  or exact change. Keep the avatar moving all game; `python3 maze.py kinds` lists kinds never scored: go and find them.
+- **Stop at mastery.** Bug bounty work worth 39.8 marks paid 19.7. `lab.py` now refuses task/check/submit on a capped lab (`--force` overrides),
+  and `maze.py kinds` shows the REAL mastery cap (the old 'cap' column was one level's marks and was misleading).
+- **Start the recorder at minute 0.** Forensics L3 asked about an announcement at 11:20:00; the recorder started at 11:20:38, so that line was lost.
+- **Forensics L1–L4 went 3/3, 3/3, 2/3, 3/3** with forensics.py + inspect. Count rooms in the timeline INCLUDING the start room when the question says so.
+- **Puzzle table:** `python3 jigsaw.py` (preview image is a decoy). L1 solved; L2 (rotation) not: cap it at 3 checks and move on.
+- **Network desk** auto-solves L1–L4 (hex IP, CIDR count, overlap, longest-prefix route); L5 (gateway not in subnet) needs a hand answer.
+- **Deployment desk L2** = publish `maze/data.json` from the given CSV: `python3 csvsum.py site/sales.csv --json CODE site/maze/data.json` → check keys against the ask → `bash pages.sh push` → `desk.py deploy t_deploy watch URL`.
+- **Report hints for the final ROE** (maze.js `ROE_SECRETS`): selfie video, composing with instruments, singing, chess, sign language.
+  Expect media tasks to be student-side; for chess `python-chess` is installed (`sudo apt install stockfish` gives an engine).
+  The Radio Room jukebox plays songs; the recorder logs `radio` events (forensics may ask which song played).
+
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `jigsaw.py` Puzzle table · `csvsum.py` CSV facts (deploy data.json) · `install_skill.sh` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
 
 
 ---
@@ -441,7 +462,7 @@ if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.arg
 REACH = 28              # max walking distance worth detouring for a task before exploring instead
 STATE = os.path.join(KIT, "play_state.json")
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
-if st.get("world") != maze.WORLD: st = {"world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
+if st.get("key") != maze.KEY: st = {"key": maze.KEY, "world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
 def save(): json.dump(st, open(STATE, "w"), indent=1)
 
 STUDENT_TYPES = {"perk", "dice", "donation", "jukebox", "trap", "exit"}
@@ -504,7 +525,7 @@ def handle(s):
     e = act({"t": "examine"}); sp = e.get("spot") or {}
     if not sp: st["skip"][sid] = time.time() + 60; save(); return
     if sp.get("group"):
-        st["student"][sid] = f"GROUP GAME at {s['x']},{s['y']} ({sp.get('marks')} marks): join the queue EARLY in the browser"; save(); return
+        st["student"][sid] = f"GROUP GAME at {s['x']},{s['y']} ({sp.get('marks')} marks): join the queue EARLY in the browser"; st["skip"][sid] = time.time() + 10 ** 6; save(); return
     if sp.get("mastery") is not None and float(sp.get("family_marks") or 0) >= float(sp["mastery"]):
         log(f"{sid}: family at mastery ({sp.get('family_marks')}/{sp.get('mastery')}) -> skip"); st["skip"][sid] = time.time() + 10 ** 6; save(); return
     if sp.get("status") != "open" or (sp.get("cooldown_until") or 0) / 1000 > time.time():
@@ -519,6 +540,7 @@ def handle(s):
         if lab in AUTO_LABS: start_workers(lab)
         elif lab == "ext":                                                   # small external pages (terminal, jigsaw, ...)
             st["manual"][sid] = f"external task: python3 maze.py ext {sid}"; save()
+        elif lab == "jigsaw": st["manual"][sid] = "Puzzle table: python3 jigsaw.py -> stand on it -> python3 maze.py token jigsaw \"$(cat jigsaw_code.txt)\""; save()
         else: st["manual"][sid] = f"lab {lab}: python3 lab.py {lab} t_{lab} task  (see AGENTS.md)"; save()
         return
     if kind == "e":
@@ -545,15 +567,22 @@ def board():
     open(os.path.join(KIT, "todo.txt"), "w").write("\n".join(lines) + "\n")
 
 
+BAD = set()          # frontier tiles the server would not route to (kept for the whole run: never retry them)
+
+
 def explore_step():
     import explore
     t = explore.tiles(); m = explore.me()
-    c = [p for p in explore.frontier(t) if p != m]
+    c = [p for p in explore.frontier(t) if p != m and p not in BAD]
     if not c: return False
     def score(p):
         d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
         return -unk + 0.6 * abs(d - 10)
-    explore.step_to(min(c, key=score), set()); return True
+    best = min(c, key=score)
+    ok = explore.step_to(best, BAD)
+    seen = (look().get("you") or {}).get("explored")
+    log(f"explore -> {best} {'ok' if ok else 'unreachable (skipped from now on)'} | explored {seen}")
+    return True
 
 
 if __name__ == "__main__":
@@ -603,6 +632,20 @@ WORLD = env("MAZE_WORLD", "roe-2026-11")
 MAPF = os.path.join(KIT, "map_cache.json")
 
 
+def _account():
+    """Who the token belongs to (hashed). Map cache / play state / Observatory answers are kept per world AND account:
+    a second account on the same world must not reuse the first one's map (travel fails with no_route)."""
+    try:
+        seg = TOK.split(".")[1]; seg += "=" * (-len(seg) % 4)
+        return hashlib.sha1(json.loads(base64.urlsafe_b64decode(seg)).get("sub", "").encode()).hexdigest()[:10]
+    except Exception:
+        return "anon"
+
+
+ACCOUNT = _account()
+KEY = f"{WORLD}:{ACCOUNT}"          # use this (not WORLD) for any cached personal state
+
+
 def act(o):
     r = http(f"{BASE}/maze/api/w/{WORLD}/act", o, bearer=TOK)
     if r.get("http_error") == 401 or r.get("error") in ("unauthorized", "bad_token"):
@@ -616,7 +659,7 @@ def _merge_map(m):
     try:
         ox, oy = m["origin"]
         cache = json.load(open(MAPF)) if os.path.exists(MAPF) else {}
-        cw = cache.setdefault(WORLD, {})
+        cw = cache.setdefault(KEY, {})
         for y, row in enumerate(m["rows"]):
             for x, c in enumerate(row):
                 if c != " ":
@@ -624,6 +667,12 @@ def _merge_map(m):
         json.dump(cache, open(MAPF + ".tmp", "w")); os.replace(MAPF + ".tmp", MAPF)
     except Exception:
         pass
+
+
+def _obs_done():
+    f = os.path.join(KIT, "obs_answers.json")
+    try: return json.load(open(f)).get("key") == KEY
+    except Exception: return False
 
 
 def look():
@@ -652,7 +701,7 @@ def go(x, y, timeout=90):
         if not you.get("moving", False):
             return l
         if not os.environ.get("ROE_NO_OBS_GUARD") and (l.get("region") or {}).get("type") == "observatory" \
-                and not os.path.exists(os.path.join(KIT, "obs_answers.json")):
+                and not _obs_done():
             act({"t": "travel", "x": you.get("x"), "y": you.get("y")})
             print("!!! Stopped inside the OBSERVATORY (one-way room). Run:  python3 obs.py auto"); return look()
     print("still moving after", timeout, "s"); return look()
@@ -683,6 +732,64 @@ def vig_dec(c, k):
 def num(x):
     x = float(x)
     return int(x) if x == int(x) else round(x, 2)
+
+
+def _tables(p):
+    """Parse labelled CSV blocks like 'Orders:' / 'Prices:' -> {label_lower: [ {col: val} ]}."""
+    lines = [l.strip() for l in p.splitlines()]
+    out, cur, hdr = {}, None, None
+    lab = re.compile(r"\b(orders|prices|products|costs|items|regions|stock)\s*:\s*(.*)$", re.I)
+    for l in lines:
+        m = lab.search(l)
+        if m:
+            cur = m.group(1).lower(); hdr = None; out.setdefault(cur, [])
+            rest = m.group(2).strip()
+            if "," in rest:
+                hdr = [c.strip().lower() for c in rest.split(",")]
+            continue
+        if cur is None or not l: continue
+        if "," not in l:
+            if re.match(r"^(what|which|how|type|give|return)\b", l, re.I) or l.endswith("?"):
+                cur = None
+            continue
+        cells = [c.strip() for c in l.split(",")]
+        if hdr is None:
+            hdr = [c.lower() for c in cells]; continue
+        if len(cells) == len(hdr):
+            out[cur].append(dict(zip(hdr, cells)))
+    return out
+
+
+def _join_tables(p):
+    t = _tables(p)
+    orders = t.get("orders") or t.get("items") or []
+    prices = t.get("prices") or t.get("products") or t.get("costs") or []
+    if not orders or not prices: return None
+    price = {}
+    for r in prices:
+        name = r.get("product") or r.get("item") or r.get("sku") or r.get("name")
+        if name is None: continue
+        v = r.get("price") or r.get("unit_price") or r.get("cost")
+        if v is None: continue
+        price[name] = float(v)
+        if r.get("cost") is not None: price[name + "\0cost"] = float(r["cost"])
+    q = p.strip().split("\n")[-1]
+    profit = "profit" in q.lower()
+    rows = []
+    for r in orders:
+        prod = r.get("product") or r.get("item") or r.get("sku")
+        qty = float(r.get("qty") or r.get("quantity") or r.get("count") or 0)
+        if prod is None or prod not in price: continue
+        unit = price[prod] - (price.get(prod + "\0cost", 0) if profit else 0)
+        rows.append((r.get("region") or r.get("city") or "", qty * unit))
+    if not rows: return None
+    regions = sorted({r for r, _ in rows if r})
+    if "which region" in q.lower() or "highest" in q.lower() or "most" in q.lower():
+        agg = {}
+        for r, v in rows: agg[r] = agg.get(r, 0) + v
+        return max(agg, key=agg.get) if agg else None
+    tgt = next((r for r in regions if re.search(r"\b%s\b" % re.escape(r), q)), None)
+    return num(sum(v for r, v in rows if tgt is None or r == tgt))
 
 
 def solve(p):
@@ -750,6 +857,8 @@ def solve(p):
         return num(statistics.median(nums)) if nums else None
     if "prime" in p.lower():
         return sum(isprime(int(x)) for x in re.findall(r"\d+", p.split(":", 1)[1].split("?")[0]))
+    if ("Orders:" in p or "orders:" in p) and ("Prices:" in p or "prices:" in p):   # 2-table join (sales L2+)
+        return _join_tables(p)
     if "revenue" in p:
         lines = p.split("\n"); hdr = None; rows = []
         for l in lines:
@@ -841,15 +950,32 @@ def ext(spot, ans=None):
     if r.get("token"): print(act({"t": "token", "spot": spot, "token": r["token"]}).get("message"))
 
 
+# Mastery caps from the practice reports (past the cap each extra mark needs about twice the work: SWITCH KINDS)
+MASTERY = {"api": 24, "stream": 24, "forecast": 16, "bugs": 16, "incident": 16, "deploy": 16, "service": 16,
+           "group-jigsaw": 12, "forensics": 12, "jigsaw": 8, "network": 6, "checksum": 6, "sales": 6, "cipher": 6,
+           "logs": 5, "access": 5, "change": 1, "vending": 1, "locksmith": 1}
+
+
+def family_of(sid):
+    sid = re.sub(r"-\d+$", "", str(sid))
+    if sid.startswith("obs-"): return "observatory"
+    return sid
+
+
 def kinds():
+    """Marks per task family vs its REAL mastery cap (the ledger 'max' is only one level's marks)."""
     l = look(); agg = {}
     for x in l.get("ledger", []):
-        k = re.sub(r"-\d+$", "", str(x.get("id") or x.get("kind"))); a = agg.setdefault(k, [0, 0, 0])
-        a[0] += x.get("marks") or 0; a[1] = max(a[1], x.get("max") or 0); a[2] += 1
-    print("kind                 marks   cap   entries")
-    for k, (m, c, n) in sorted(agg.items(), key=lambda kv: kv[1][0] - kv[1][1]):
-        print(f"{str(k):20} {m:6.2f} {c:5} {n:5}  {'<- room left' if m < c else 'capped (10% now)'}")
-    print("total", l.get("total"), "| left", left_min(l), "min")
+        k = family_of(x.get("id") or x.get("kind")); a = agg.setdefault(k, [0.0, 0])
+        a[0] += x.get("marks") or 0; a[1] += 1
+    print("kind                 marks  mastery  entries")
+    for k, (mk, n) in sorted(agg.items(), key=lambda kv: kv[1][0] - MASTERY.get(kv[0], 99)):
+        cap = MASTERY.get(k)
+        note = "?" if cap is None else ("<- room left" if mk < cap - 0.5 else "AT MASTERY: stop, switch kinds")
+        print(f"{str(k):20} {mk:6.2f} {str(cap or '?'):>7} {n:5}  {note}")
+    seen = {k for k in agg}
+    print("never scored:", ", ".join(k for k in MASTERY if k not in seen and k not in ("api", "access", "vending")))
+    print("total", l.get("total"), "| left", left_min(l), "min | explored", (l.get("you") or {}).get("explored"))
 
 
 def spots():
@@ -976,7 +1102,7 @@ def capture():
     e = maze.act({"t": "examine"}); sp = e.get("spot") or (maze.look().get("here") or {})
     if sp.get("type") != "observe": print("not on the console? examine gave:", json.dumps(e)[:400]); return None
     json.dump(sp, open(os.path.join(KIT, "obs_raw.json"), "w"), indent=1)
-    out = {"world": maze.WORLD, "spot": sp.get("id"), "raw_keys": list(sp)}
+    out = {"world": maze.WORLD, "key": maze.KEY, "spot": sp.get("id"), "raw_keys": list(sp)}
     xs = decode(sp.get("stream"))
     if isinstance(xs, dict): xs = xs.get("readings") or xs.get("values") or list(xs.values())
     if xs is not None:
@@ -1031,6 +1157,7 @@ def family(sid):
 def answer():
     if not os.path.exists(ANS): print("no obs_answers.json: run capture while inside the Observatory"); return
     out = json.load(open(ANS)); l = maze.look()
+    if out.get("key", maze.KEY) != maze.KEY: print("obs_answers.json is from another world/account: run capture again inside the Observatory"); return
     desks = [s for s in l.get("known_spots", []) if family(str(s.get("id"))) and s.get("status") != "solved"]
     if not desks: print("no unsolved obs-* desks visible: explore the Debrief room next to the Observatory"); return
     for d in desks:
@@ -1108,7 +1235,7 @@ for n in names:
   python3 explore.py room NAME  -> walk into a room by name (needs regions_full.json from wslog.mjs)
 Map: # wall, . floor, + door, L locked (needs key), C co-op door (needs another student), ? task, * solved, $ gift."""
 import sys, json, time, os
-from maze import act, go, look, MAPF, WORLD
+from maze import act, go, look, MAPF, WORLD, KEY
 from common import KIT
 
 BLOCK = set("#LC !")         # not walkable for us (L needs a key, C needs a partner, ! is a trap)
@@ -1117,7 +1244,7 @@ N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 def tiles():
     look()                                                  # refresh cache
-    c = json.load(open(MAPF)).get(WORLD, {}) if os.path.exists(MAPF) else {}
+    c = json.load(open(MAPF)).get(KEY, {}) if os.path.exists(MAPF) else {}
     return {tuple(map(int, k.split(","))): v for k, v in c.items()}
 
 
@@ -1145,7 +1272,7 @@ def step_to(p, bad):
 def _obs_pending(l):
     if os.environ.get("ROE_NO_OBS_GUARD"): return False
     ans = os.path.join(KIT, "obs_answers.json")
-    if os.path.exists(ans) and json.load(open(ans)).get("world") == WORLD: return False
+    if os.path.exists(ans) and json.load(open(ans)).get("key") == KEY: return False
     return any(s.get("type") == "observe" for s in l.get("known_spots", [])) or (l.get("region") or {}).get("type") == "observatory"
 
 
@@ -1278,6 +1405,23 @@ def keys(o, pre="", out=None, depth=0):
     return out
 
 
+def mastery_guard():
+    """Past mastery a level pays ~10%: refuse to work a capped lab unless --force (the practice report: 20 marks of unpaid Bug bounty work)."""
+    if "--force" in sys.argv or not os.environ.get("MAZE_TOKEN"): return
+    try:
+        import maze
+        fam = {"stream": "stream", "forecast": "forecast"}.get(lab, lab)
+        got = sum((x.get("marks") or 0) for x in maze.look().get("ledger", []) if maze.family_of(x.get("id")) == fam)
+        cap = maze.MASTERY.get(fam)
+        if cap and got >= cap - 0.5:
+            sys.exit(f"STOP: {lab} is at mastery ({got:.2f}/{cap}). More levels pay ~10%. Switch to a kind under its cap "
+                     f"(python3 maze.py kinds). Add --force to do it anyway.")
+    except SystemExit: raise
+    except Exception: pass
+
+
+if "--force" in rest: rest.remove("--force")
+if action in ("task", "check", "submit"): mastery_guard()
 if action == "task":
     t = api("task"); save_task(t); dump({k: v for k, v in t.items() if k != "files"} if isinstance(t, dict) else t)
 elif action == "probe":
@@ -1912,6 +2056,8 @@ cd "$(dirname "$0")"
 ok(){ echo "OK   $*"; }; bad(){ echo "FIX  $*"; }
 command -v python3 >/dev/null && ok "python3 $(python3 -V 2>&1)" || bad "install python3"
 python3 -c "import numpy, pandas" 2>/dev/null && ok "numpy+pandas" || bad "pip install --user --break-system-packages numpy pandas"
+python3 -c "import PIL" 2>/dev/null && ok "pillow (jigsaw.py)" || echo "WARN pip install --user --break-system-packages pillow  (Puzzle table solver)"
+[ -f ~/.claude/skills/tds-roe/SKILL.md ] && cmp -s ~/.claude/skills/tds-roe/SKILL.md skills/tds-roe/SKILL.md && ok "agent skill tds-roe installed + current" || bad "bash install_skill.sh   (agents must load the skill FIRST)"
 v=$(node -e 'console.log(process.versions.node.split(".")[0])' 2>/dev/null); [ "${v:-0}" -ge 22 ] && ok "node $v" || bad "need node 22+ (built-in WebSocket)"
 { command -v cloudflared || [ -x ~/dropzone/bin/cloudflared ] || [ -x ./bin/cloudflared ]; } >/dev/null 2>&1 && ok "cloudflared (tunnel.sh)" || echo "WARN cloudflared missing: tunnel.sh will download it"
 python3 tests/test_offline.py >/tmp/roe_test.$$ 2>&1 && ok "offline tests: $(tail -1 /tmp/roe_test.$$)" || { bad "offline tests failed:"; tail -15 /tmp/roe_test.$$; }
@@ -2058,4 +2204,5 @@ todo.txt
 play.pid
 stream_notices.txt
 stream_wrong.txt
+jigsaw_code.txt
 ```

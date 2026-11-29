@@ -22,6 +22,20 @@ WORLD = env("MAZE_WORLD", "roe-2026-11")
 MAPF = os.path.join(KIT, "map_cache.json")
 
 
+def _account():
+    """Who the token belongs to (hashed). Map cache / play state / Observatory answers are kept per world AND account:
+    a second account on the same world must not reuse the first one's map (travel fails with no_route)."""
+    try:
+        seg = TOK.split(".")[1]; seg += "=" * (-len(seg) % 4)
+        return hashlib.sha1(json.loads(base64.urlsafe_b64decode(seg)).get("sub", "").encode()).hexdigest()[:10]
+    except Exception:
+        return "anon"
+
+
+ACCOUNT = _account()
+KEY = f"{WORLD}:{ACCOUNT}"          # use this (not WORLD) for any cached personal state
+
+
 def act(o):
     r = http(f"{BASE}/maze/api/w/{WORLD}/act", o, bearer=TOK)
     if r.get("http_error") == 401 or r.get("error") in ("unauthorized", "bad_token"):
@@ -35,7 +49,7 @@ def _merge_map(m):
     try:
         ox, oy = m["origin"]
         cache = json.load(open(MAPF)) if os.path.exists(MAPF) else {}
-        cw = cache.setdefault(WORLD, {})
+        cw = cache.setdefault(KEY, {})
         for y, row in enumerate(m["rows"]):
             for x, c in enumerate(row):
                 if c != " ":
@@ -43,6 +57,12 @@ def _merge_map(m):
         json.dump(cache, open(MAPF + ".tmp", "w")); os.replace(MAPF + ".tmp", MAPF)
     except Exception:
         pass
+
+
+def _obs_done():
+    f = os.path.join(KIT, "obs_answers.json")
+    try: return json.load(open(f)).get("key") == KEY
+    except Exception: return False
 
 
 def look():
@@ -71,7 +91,7 @@ def go(x, y, timeout=90):
         if not you.get("moving", False):
             return l
         if not os.environ.get("ROE_NO_OBS_GUARD") and (l.get("region") or {}).get("type") == "observatory" \
-                and not os.path.exists(os.path.join(KIT, "obs_answers.json")):
+                and not _obs_done():
             act({"t": "travel", "x": you.get("x"), "y": you.get("y")})
             print("!!! Stopped inside the OBSERVATORY (one-way room). Run:  python3 obs.py auto"); return look()
     print("still moving after", timeout, "s"); return look()
@@ -102,6 +122,64 @@ def vig_dec(c, k):
 def num(x):
     x = float(x)
     return int(x) if x == int(x) else round(x, 2)
+
+
+def _tables(p):
+    """Parse labelled CSV blocks like 'Orders:' / 'Prices:' -> {label_lower: [ {col: val} ]}."""
+    lines = [l.strip() for l in p.splitlines()]
+    out, cur, hdr = {}, None, None
+    lab = re.compile(r"\b(orders|prices|products|costs|items|regions|stock)\s*:\s*(.*)$", re.I)
+    for l in lines:
+        m = lab.search(l)
+        if m:
+            cur = m.group(1).lower(); hdr = None; out.setdefault(cur, [])
+            rest = m.group(2).strip()
+            if "," in rest:
+                hdr = [c.strip().lower() for c in rest.split(",")]
+            continue
+        if cur is None or not l: continue
+        if "," not in l:
+            if re.match(r"^(what|which|how|type|give|return)\b", l, re.I) or l.endswith("?"):
+                cur = None
+            continue
+        cells = [c.strip() for c in l.split(",")]
+        if hdr is None:
+            hdr = [c.lower() for c in cells]; continue
+        if len(cells) == len(hdr):
+            out[cur].append(dict(zip(hdr, cells)))
+    return out
+
+
+def _join_tables(p):
+    t = _tables(p)
+    orders = t.get("orders") or t.get("items") or []
+    prices = t.get("prices") or t.get("products") or t.get("costs") or []
+    if not orders or not prices: return None
+    price = {}
+    for r in prices:
+        name = r.get("product") or r.get("item") or r.get("sku") or r.get("name")
+        if name is None: continue
+        v = r.get("price") or r.get("unit_price") or r.get("cost")
+        if v is None: continue
+        price[name] = float(v)
+        if r.get("cost") is not None: price[name + "\0cost"] = float(r["cost"])
+    q = p.strip().split("\n")[-1]
+    profit = "profit" in q.lower()
+    rows = []
+    for r in orders:
+        prod = r.get("product") or r.get("item") or r.get("sku")
+        qty = float(r.get("qty") or r.get("quantity") or r.get("count") or 0)
+        if prod is None or prod not in price: continue
+        unit = price[prod] - (price.get(prod + "\0cost", 0) if profit else 0)
+        rows.append((r.get("region") or r.get("city") or "", qty * unit))
+    if not rows: return None
+    regions = sorted({r for r, _ in rows if r})
+    if "which region" in q.lower() or "highest" in q.lower() or "most" in q.lower():
+        agg = {}
+        for r, v in rows: agg[r] = agg.get(r, 0) + v
+        return max(agg, key=agg.get) if agg else None
+    tgt = next((r for r in regions if re.search(r"\b%s\b" % re.escape(r), q)), None)
+    return num(sum(v for r, v in rows if tgt is None or r == tgt))
 
 
 def solve(p):
@@ -169,6 +247,8 @@ def solve(p):
         return num(statistics.median(nums)) if nums else None
     if "prime" in p.lower():
         return sum(isprime(int(x)) for x in re.findall(r"\d+", p.split(":", 1)[1].split("?")[0]))
+    if ("Orders:" in p or "orders:" in p) and ("Prices:" in p or "prices:" in p):   # 2-table join (sales L2+)
+        return _join_tables(p)
     if "revenue" in p:
         lines = p.split("\n"); hdr = None; rows = []
         for l in lines:
@@ -260,15 +340,32 @@ def ext(spot, ans=None):
     if r.get("token"): print(act({"t": "token", "spot": spot, "token": r["token"]}).get("message"))
 
 
+# Mastery caps from the practice reports (past the cap each extra mark needs about twice the work: SWITCH KINDS)
+MASTERY = {"api": 24, "stream": 24, "forecast": 16, "bugs": 16, "incident": 16, "deploy": 16, "service": 16,
+           "group-jigsaw": 12, "forensics": 12, "jigsaw": 8, "network": 6, "checksum": 6, "sales": 6, "cipher": 6,
+           "logs": 5, "access": 5, "change": 1, "vending": 1, "locksmith": 1}
+
+
+def family_of(sid):
+    sid = re.sub(r"-\d+$", "", str(sid))
+    if sid.startswith("obs-"): return "observatory"
+    return sid
+
+
 def kinds():
+    """Marks per task family vs its REAL mastery cap (the ledger 'max' is only one level's marks)."""
     l = look(); agg = {}
     for x in l.get("ledger", []):
-        k = re.sub(r"-\d+$", "", str(x.get("id") or x.get("kind"))); a = agg.setdefault(k, [0, 0, 0])
-        a[0] += x.get("marks") or 0; a[1] = max(a[1], x.get("max") or 0); a[2] += 1
-    print("kind                 marks   cap   entries")
-    for k, (m, c, n) in sorted(agg.items(), key=lambda kv: kv[1][0] - kv[1][1]):
-        print(f"{str(k):20} {m:6.2f} {c:5} {n:5}  {'<- room left' if m < c else 'capped (10% now)'}")
-    print("total", l.get("total"), "| left", left_min(l), "min")
+        k = family_of(x.get("id") or x.get("kind")); a = agg.setdefault(k, [0.0, 0])
+        a[0] += x.get("marks") or 0; a[1] += 1
+    print("kind                 marks  mastery  entries")
+    for k, (mk, n) in sorted(agg.items(), key=lambda kv: kv[1][0] - MASTERY.get(kv[0], 99)):
+        cap = MASTERY.get(k)
+        note = "?" if cap is None else ("<- room left" if mk < cap - 0.5 else "AT MASTERY: stop, switch kinds")
+        print(f"{str(k):20} {mk:6.2f} {str(cap or '?'):>7} {n:5}  {note}")
+    seen = {k for k in agg}
+    print("never scored:", ", ".join(k for k in MASTERY if k not in seen and k not in ("api", "access", "vending")))
+    print("total", l.get("total"), "| left", left_min(l), "min | explored", (l.get("you") or {}).get("explored"))
 
 
 def spots():

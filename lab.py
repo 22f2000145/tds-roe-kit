@@ -50,6 +50,23 @@ def keys(o, pre="", out=None, depth=0):
     return out
 
 
+def mastery_guard():
+    """Past mastery a level pays ~10%: refuse to work a capped lab unless --force (the practice report: 20 marks of unpaid Bug bounty work)."""
+    if "--force" in sys.argv or not os.environ.get("MAZE_TOKEN"): return
+    try:
+        import maze
+        fam = {"stream": "stream", "forecast": "forecast"}.get(lab, lab)
+        got = sum((x.get("marks") or 0) for x in maze.look().get("ledger", []) if maze.family_of(x.get("id")) == fam)
+        cap = maze.MASTERY.get(fam)
+        if cap and got >= cap - 0.5:
+            sys.exit(f"STOP: {lab} is at mastery ({got:.2f}/{cap}). More levels pay ~10%. Switch to a kind under its cap "
+                     f"(python3 maze.py kinds). Add --force to do it anyway.")
+    except SystemExit: raise
+    except Exception: pass
+
+
+if "--force" in rest: rest.remove("--force")
+if action in ("task", "check", "submit"): mastery_guard()
 if action == "task":
     t = api("task"); save_task(t); dump({k: v for k, v in t.items() if k != "files"} if isinstance(t, dict) else t)
 elif action == "probe":
