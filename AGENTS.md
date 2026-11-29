@@ -34,20 +34,28 @@ python3 recon.py | head -40      # what the maze code can do TODAY: spot types, 
 ```
 Every new shell needs `. ./env.sh` again (or prefix commands with `. ./env.sh &&`).
 
-## 2. The 45-minute plan
-| min | action |
-|---|---|
-| 0–1 | token → env.sh → recorder → `look`. Use `minutes:N` items at once: `python3 maze.py use minutes:3` |
-| 1–5 | Nearest **Food stall** (`forecast*`): stand on it → `maze.py link forecast` → `bash fc_level.sh` → free check → submit levels 1–3 by hand, then `setsid nohup bash fc_forever.sh > fc_forever.out 2>&1 &` |
-| 5–9 | **API desk** (`stream*`): `maze.py link <spot>` → `stream_client.py t_stream test` (all right) → `start` in background. ONE attempt, 15 min. Watch `stream.out` every ~2 min for NOTICE/WRONG/HANDLER ERROR → edit `rules.py` (hot reload) |
-| 5–15 | **API service desk** (`service`): start `serve.py` + `tunnel.sh` FIRST, keep both up all exam (URL locks at level 1). Then the level loop in section 4 |
-| 5–15 | **Deployment desk** (`deploy`): Pages site from `pages.sh init`. Level loop in section 4 |
-| 10–40 | Bug bounty, Incident desk (free first checks), forensics desks (recorder), quick kinds (`maze.py auto`). **Level 1 of every kind first** (new kinds pay more), then climb. `maze.py kinds` shows what's still under cap |
-| always | `python3 explore.py sweep 6` between tasks to find new spots; the map is big |
-| 44 | `maze.py look` total → student: Result panel → exam page **Get my result → Check → Save** |
+## 2. The 45-minute plan (v3: built from the practice-v4 report, 110.5 marks, rank 40/360, P90 118.7)
+**Core idea: ONE process moves the avatar (`play.py`), and YOU (the agent) work the labs in parallel through tickets.**
+Labs don't need the avatar once linked, so never let exploring and solving take turns. The report's biggest loss was
+1:45–14:23 with no new marks (exploring only) and 728 marks of unpaid Food stall work past mastery.
+
+| min | the avatar (`play.py`, background) | you, the agent, in parallel |
+|---|---|---|
+| 0–1 | — | token → env.sh → recorder → `python3 recon.py \| head -40` → `use minutes:N` items |
+| 1 | `setsid nohup python3 -u play.py > play.out 2>&1 &` | `tail -5 play.out; cat todo.txt` every 1–2 min |
+| 1–45 | walks to the nearest worthwhile spot, **solves server tasks on the way**, links every lab it passes (ticket → `t_<lab>`), starts fc_forever (stops at mastery 16) and the API desk (after a 100% sandbox test), captures the Observatory, explores ONE step only when nothing is within reach | as soon as `t_deploy` exists: **Deployment desk first** (advanced tasks pay most: P50 15 marks of 16; we got 0). Then `t_service`, `t_bugs`, `t_incident` (each about 16–19 marks to mastery), `todo.txt` unknown prompts, API desk notices |
+| any | — | tell the **student** about `todo.txt` "For the STUDENT" items: gifts, **group games (join the queue EARLY: 12 marks)**, team doors, exam-site desks |
+| needs the avatar (forensics L2 inspect, archive door) | `bash stop.sh play` → do it by hand → start play.py again (its state is kept) | |
+| 44 | — | `maze.py look` → student: **Get my result → Check → Save** |
+
+**Mastery caps** (practice-v4 report; past the cap each mark needs about twice the work, so switch kinds):
+Food stall 16 · Bug bounty 16 · Incident 16 · Deployment 16 · API desk 24 · Forensics 12 · Group jigsaw 12 · Puzzle table 8 ·
+Network 6 · Checksum 6 · Sales 6 · Cipher 6 · Access log 5 · Exact change 1 · Locksmith 1. Top students had marks in 12–19 kinds.
+**Rule: level 1 of as many kinds as possible beats more levels of one kind.**
 
 ## 3. Commands (cheat sheet)
 ```bash
+python3 play.py [--minutes N]        # explore + solve together (owns the avatar); todo.txt = what it left for you/student
 python3 maze.py look | kinds | spots | time | ex | inspect
 python3 maze.py go X Y                 # tile must be SEEN; else: python3 explore.py X Y
 python3 explore.py X Y | sweep [N] | room "Lab 2"
@@ -69,7 +77,7 @@ Both: `task` → level, code, asks, files; `verify {url}` → checks (ok/message
 **Deployment desk** (lab `deploy`): "Build one GitHub Pages site and keep improving it. Each level adds something."
 ```bash
 python3 maze.py link <deploy spot>                 # -> t_deploy
-python3 desk.py deploy t_deploy task               # asks + given files saved into site/
+python3 desk.py deploy t_deploy task               # asks + given files saved into site/; a <meta> ask is added to index.html for you
 # edit site/ to satisfy EVERY ask (include the code exactly where asked), then:
 bash pages.sh push && python3 desk.py deploy t_deploy watch "$(cat pages_url.txt)"
 # BAD lines say what is missing -> fix -> push -> watch. Repeat for each level.
@@ -147,4 +155,4 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
 - `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
 
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).

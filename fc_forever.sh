@@ -15,6 +15,12 @@ while [ ! -e STOP_FC ]; do
     echo "$out" | grep -qi 'time_up\|time is up\|game over' && { echo "TIME UP - stopping"; break; }
     if echo "$out" | grep -q 'http_error\|net_error'; then fails=$((fails+1)); else fails=0; fi
   fi
+  if [ $((n % 4)) -eq 0 ] && [ -n "$MAZE_TOKEN" ]; then          # mastery check: report showed 728 marks of unpaid work
+    got=$(python3 -c "
+import maze;l=maze.look();print(sum(float(x.get('marks') or 0) for x in l.get('ledger',[]) if str(x.get('id','')).startswith('forecast')))" 2>/dev/null)
+    echo "$(date +%T) Food stall marks so far: $got (stop at ${FC_CAP:-16})"
+    python3 -c "import sys;sys.exit(0 if float('${got:-0}' or 0) >= float('${FC_CAP:-16}') else 1)" && { echo "MASTERY reached - stopping (spend the time on other kinds)"; break; }
+  fi
   [ $fails -ge 8 ] && { echo "8 failures in a row - stopping (ticket expired? re-link and restart)"; break; }
   sleep $((fails > 0 ? 3 : 0)).5
 done

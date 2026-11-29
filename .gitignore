@@ -30,3 +30,8 @@ obs/
 obs_answers.json
 obs_raw.json
 recon/
+play_state.json
+todo.txt
+play.pid
+stream_notices.txt
+stream_wrong.txt

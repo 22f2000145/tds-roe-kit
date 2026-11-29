@@ -4,7 +4,7 @@ One self-contained file: paste it into ANY chat AI (Gemini web, ChatGPT, ...) or
 Run after every change:  python3 build_readme.py"""
 import os
 R = os.path.dirname(os.path.abspath(__file__))
-SRC = ["common.py", "maze.py", "inc.py", "obs.py", "recon.py", "explore.py", "lab.py", "desk.py", "pages.sh", "serve.py", "service.py", "tunnel.sh",
+SRC = ["common.py", "play.py", "maze.py", "inc.py", "obs.py", "recon.py", "explore.py", "lab.py", "desk.py", "pages.sh", "serve.py", "service.py", "tunnel.sh",
        "tunnel_check.sh", "stream_client.py", "rules.py", "fc_model.py", "fc_level.sh", "fc_forever.sh", "wslog.mjs",
        "forensics.py", "router.py", "term.sh", "doctor.sh", "stop.sh", "tests/test_offline.py", ".gitignore"]
 LANG = {".py": "python", ".sh": "bash", ".mjs": "js"}

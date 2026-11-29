@@ -42,20 +42,28 @@ python3 recon.py | head -40      # what the maze code can do TODAY: spot types, 
 ```
 Every new shell needs `. ./env.sh` again (or prefix commands with `. ./env.sh &&`).
 
-## 2. The 45-minute plan
-| min | action |
-|---|---|
-| 0–1 | token → env.sh → recorder → `look`. Use `minutes:N` items at once: `python3 maze.py use minutes:3` |
-| 1–5 | Nearest **Food stall** (`forecast*`): stand on it → `maze.py link forecast` → `bash fc_level.sh` → free check → submit levels 1–3 by hand, then `setsid nohup bash fc_forever.sh > fc_forever.out 2>&1 &` |
-| 5–9 | **API desk** (`stream*`): `maze.py link <spot>` → `stream_client.py t_stream test` (all right) → `start` in background. ONE attempt, 15 min. Watch `stream.out` every ~2 min for NOTICE/WRONG/HANDLER ERROR → edit `rules.py` (hot reload) |
-| 5–15 | **API service desk** (`service`): start `serve.py` + `tunnel.sh` FIRST, keep both up all exam (URL locks at level 1). Then the level loop in section 4 |
-| 5–15 | **Deployment desk** (`deploy`): Pages site from `pages.sh init`. Level loop in section 4 |
-| 10–40 | Bug bounty, Incident desk (free first checks), forensics desks (recorder), quick kinds (`maze.py auto`). **Level 1 of every kind first** (new kinds pay more), then climb. `maze.py kinds` shows what's still under cap |
-| always | `python3 explore.py sweep 6` between tasks to find new spots; the map is big |
-| 44 | `maze.py look` total → student: Result panel → exam page **Get my result → Check → Save** |
+## 2. The 45-minute plan (v3: built from the practice-v4 report, 110.5 marks, rank 40/360, P90 118.7)
+**Core idea: ONE process moves the avatar (`play.py`), and YOU (the agent) work the labs in parallel through tickets.**
+Labs don't need the avatar once linked, so never let exploring and solving take turns. The report's biggest loss was
+1:45–14:23 with no new marks (exploring only) and 728 marks of unpaid Food stall work past mastery.
+
+| min | the avatar (`play.py`, background) | you, the agent, in parallel |
+|---|---|---|
+| 0–1 | — | token → env.sh → recorder → `python3 recon.py \| head -40` → `use minutes:N` items |
+| 1 | `setsid nohup python3 -u play.py > play.out 2>&1 &` | `tail -5 play.out; cat todo.txt` every 1–2 min |
+| 1–45 | walks to the nearest worthwhile spot, **solves server tasks on the way**, links every lab it passes (ticket → `t_<lab>`), starts fc_forever (stops at mastery 16) and the API desk (after a 100% sandbox test), captures the Observatory, explores ONE step only when nothing is within reach | as soon as `t_deploy` exists: **Deployment desk first** (advanced tasks pay most: P50 15 marks of 16; we got 0). Then `t_service`, `t_bugs`, `t_incident` (each about 16–19 marks to mastery), `todo.txt` unknown prompts, API desk notices |
+| any | — | tell the **student** about `todo.txt` "For the STUDENT" items: gifts, **group games (join the queue EARLY: 12 marks)**, team doors, exam-site desks |
+| needs the avatar (forensics L2 inspect, archive door) | `bash stop.sh play` → do it by hand → start play.py again (its state is kept) | |
+| 44 | — | `maze.py look` → student: **Get my result → Check → Save** |
+
+**Mastery caps** (practice-v4 report; past the cap each mark needs about twice the work, so switch kinds):
+Food stall 16 · Bug bounty 16 · Incident 16 · Deployment 16 · API desk 24 · Forensics 12 · Group jigsaw 12 · Puzzle table 8 ·
+Network 6 · Checksum 6 · Sales 6 · Cipher 6 · Access log 5 · Exact change 1 · Locksmith 1. Top students had marks in 12–19 kinds.
+**Rule: level 1 of as many kinds as possible beats more levels of one kind.**
 
 ## 3. Commands (cheat sheet)
 ```bash
+python3 play.py [--minutes N]        # explore + solve together (owns the avatar); todo.txt = what it left for you/student
 python3 maze.py look | kinds | spots | time | ex | inspect
 python3 maze.py go X Y                 # tile must be SEEN; else: python3 explore.py X Y
 python3 explore.py X Y | sweep [N] | room "Lab 2"
@@ -77,7 +85,7 @@ Both: `task` → level, code, asks, files; `verify {url}` → checks (ok/message
 **Deployment desk** (lab `deploy`): "Build one GitHub Pages site and keep improving it. Each level adds something."
 ```bash
 python3 maze.py link <deploy spot>                 # -> t_deploy
-python3 desk.py deploy t_deploy task               # asks + given files saved into site/
+python3 desk.py deploy t_deploy task               # asks + given files saved into site/; a <meta> ask is added to index.html for you
 # edit site/ to satisfy EVERY ask (include the code exactly where asked), then:
 bash pages.sh push && python3 desk.py deploy t_deploy watch "$(cat pages_url.txt)"
 # BAD lines say what is missing -> fix -> push -> watch. Repeat for each level.
@@ -155,7 +163,7 @@ If a message says "cannot go back", "door closed" or "only once", stop and captu
 - `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
 
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `play.py` explore+solve loop · `desk.py` deploy/service desks · `inc.py` incident helper · `obs.py` Observatory auto-solver · `recon.py` front-end recon · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
 
 
 ---
@@ -403,6 +411,169 @@ def _parse(raw):
 def dump(o, n=6000):
     s = json.dumps(o, indent=1, ensure_ascii=False)
     print(s if len(s) <= n else s[:n] + f"\n... [{len(s) - n} more chars; use > file.json to see all]")
+```
+
+### `play.py`
+
+```python
+#!/usr/bin/env python3
+"""PLAY LOOP: explore and solve together (fix for practice-v4: 12.5 min of exploring with no marks).
+Every step: (1) one-way room guard, (2) solve the nearest worthwhile spot it can, (3) only if nothing is worth
+doing within reach, take ONE exploration step toward the biggest unknown area, then look again.
+  python3 play.py                 -> run until 1 min left (Ctrl+C to stop; safe to restart any time)
+  python3 play.py --minutes 8     -> run for 8 minutes, then hand back
+  setsid nohup python3 -u play.py > play.out 2>&1 &     (background; read play.out / board.txt)
+What it does by itself:
+  server tasks ('s')  : auto-solve with maze.solve(); unknown prompts go to todo.txt for the agent
+  labs ('x')          : stand on them once, save the ticket (t_<lab>), and start background workers:
+                        forecast -> fc_forever.sh (stops at mastery), stream -> stream_client (after a 100% sandbox test)
+                        bugs / incident / deploy / service -> listed in todo.txt for the agent (they need thinking)
+  observatory         : obs.py auto (one-way room)
+  gifts, dice, team doors, group games, exam-site desks -> listed for the STUDENT in todo.txt
+Skips a task family once its marks reach its mastery (the spot tells us mastery and family_marks)."""
+import os, sys, json, time, re, subprocess
+from common import KIT
+import maze
+from maze import act, look, solve, answer
+
+DEADLINE = None
+if "--minutes" in sys.argv: DEADLINE = time.time() + 60 * float(sys.argv[sys.argv.index("--minutes") + 1])
+REACH = 28              # max walking distance worth detouring for a task before exploring instead
+STATE = os.path.join(KIT, "play_state.json")
+st = json.load(open(STATE)) if os.path.exists(STATE) else {}
+if st.get("world") != maze.WORLD: st = {"world": maze.WORLD, "done": {}, "linked": {}, "manual": {}, "skip": {}, "student": {}}
+def save(): json.dump(st, open(STATE, "w"), indent=1)
+
+STUDENT_TYPES = {"perk", "dice", "donation", "jukebox", "trap", "exit"}
+AUTO_LABS = {"forecast", "stream"}
+THINK_LABS = {"bugs", "incident", "deploy", "service", "jigsaw"}
+
+
+def family(sid): return re.sub(r"-\d+$", "", str(sid))
+def dist(a, b): return abs(a[0] - b[0]) + abs(a[1] - b[1])
+def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def running(pidfile):
+    p = os.path.join(KIT, pidfile)
+    if not os.path.exists(p): return False
+    try: os.kill(int(open(p).read().strip()), 0); return True
+    except Exception: return False
+
+
+def bg(cmd, out):
+    subprocess.Popen(f"cd {KIT} && setsid nohup {cmd} > {out} 2>&1 &", shell=True)
+
+
+def start_workers(lab):
+    if lab == "forecast" and not running("fc_forever.pid"):
+        log("starting Food stall loop (fc_forever.sh, stops at mastery)"); bg("bash fc_forever.sh", "fc_forever.out")
+    if lab == "stream" and not st.get("stream_started"):
+        t = subprocess.run(["python3", "stream_client.py", "t_stream", "test"], cwd=KIT, capture_output=True, text=True, timeout=60).stdout
+        m = re.search(r"(\d+)/(\d+) sample replies right", t)
+        if m and m.group(1) == m.group(2):
+            log("API desk sandbox 100% -> starting the ONE live attempt in background (stream.out)")
+            bg("python3 -u stream_client.py t_stream start", "stream.out"); st["stream_started"] = time.time(); save()
+        else:
+            log("API desk sandbox NOT 100%: fix rules.py, then start by hand (see AGENTS.md)"); st["manual"]["stream"] = "sandbox mismatch"; save()
+
+
+def worth(s, here):
+    """Return a priority (lower = better) or None to skip."""
+    sid = str(s.get("id")); fam = family(sid); typ = s.get("type")
+    if typ in STUDENT_TYPES or s.get("kind") == "coop":
+        if typ in ("perk",) and sid not in st["student"]: st["student"][sid] = f"gift at {s.get('x')},{s.get('y')}"
+        return None
+    if typ == "observe": return -100                                       # one-way room: always first
+    if s.get("status") == "solved" and fam not in ("forecast", "bugs", "incident", "stream"): return None
+    if sid in st["skip"] and time.time() < st["skip"][sid]: return None
+    if fam in st["linked"] and s.get("kind") == "x": return None             # lab already linked (ticket works anywhere)
+    if sid in st["manual"]: return None
+    d = dist((s["x"], s["y"]), here)
+    if d > REACH: return None
+    bonus = -15 if s.get("kind") == "x" else 0                               # labs pay most: link them early
+    return d + bonus - min(10, float(s.get("marks") or 0))
+
+
+def handle(s):
+    sid = str(s["id"]); fam = family(sid)
+    r = maze.go(s["x"], s["y"])
+    if r is None: st["skip"][sid] = time.time() + 120; save(); return
+    if s.get("type") == "observe":
+        import obs; obs.auto_flow(); return
+    e = act({"t": "examine"}); sp = e.get("spot") or {}
+    if not sp: st["skip"][sid] = time.time() + 60; save(); return
+    if sp.get("group"):
+        st["student"][sid] = f"GROUP GAME at {s['x']},{s['y']} ({sp.get('marks')} marks): join the queue EARLY in the browser"; save(); return
+    if sp.get("mastery") is not None and float(sp.get("family_marks") or 0) >= float(sp["mastery"]):
+        log(f"{sid}: family at mastery ({sp.get('family_marks')}/{sp.get('mastery')}) -> skip"); st["skip"][sid] = time.time() + 10 ** 6; save(); return
+    if sp.get("status") != "open" or (sp.get("cooldown_until") or 0) / 1000 > time.time():
+        st["skip"][sid] = time.time() + 45; save(); return                  # next level not open yet: come back later
+    kind = sp.get("kind_code") or s.get("kind")
+    if kind == "x":
+        tk = maze.link(sid)
+        lab = (re.search(r"/lab/([a-z0-9_-]+)", tk.get("url") or "") or re.search(r"/maze/(ext)/", tk.get("url") or ""))
+        lab = lab.group(1) if lab else fam
+        st["linked"][fam] = {"lab": lab, "spot": sid, "url": tk.get("url"), "at": time.strftime("%H:%M:%S")}; save()
+        log(f"LINKED {sid} -> lab {lab}")
+        if lab in AUTO_LABS: start_workers(lab)
+        elif lab == "ext":                                                   # small external pages (terminal, jigsaw, ...)
+            st["manual"][sid] = f"external task: python3 maze.py ext {sid}"; save()
+        else: st["manual"][sid] = f"lab {lab}: python3 lab.py {lab} t_{lab} task  (see AGENTS.md)"; save()
+        return
+    if kind == "e":
+        st["student"][sid] = f"exam-site desk: python3 maze.py link {sid} -> student opens url, answers, gives code -> maze.py token {sid} CODE"; save(); return
+    verbs = sp.get("verbs") or []
+    if "begin" in verbs:                                                    # forensics desks: questions need the agent
+        act({"t": "begin", "spot": sid}); st["manual"][sid] = "forensics: python3 maze.py ex -> answer from forensics.py / inspect"; save(); return
+    if "roll" in verbs and not sp.get("variant"): act({"t": "roll", "spot": sid}); sp = (act({"t": "examine"}).get("spot") or sp)
+    p = sp.get("prompt") or ""
+    try: a = solve(p)
+    except Exception: a = None
+    if a is None:
+        st["manual"][sid] = p[:300].replace("\n", " "); save(); log(f"{sid}: unknown prompt -> todo.txt"); return
+    r = answer(sid, a, sp); msg = str((r or {}).get("message", ""))
+    if "Correct" in msg: st["done"][sid] = st["done"].get(sid, 0) + 1
+    else: st["skip"][sid] = time.time() + 90; st["manual"][sid] = f"auto answer {a!r} was wrong: {p[:200]}"
+    save()
+
+
+def board():
+    lines = ["# TODO for the AGENT (labs/unknown prompts):"] + [f"  {k}: {v}" for k, v in st["manual"].items()]
+    lines += ["# For the STUDENT:"] + [f"  {k}: {v}" for k, v in st["student"].items()]
+    lines += ["# Linked labs (ticket files t_<lab>):"] + [f"  {k}: {v['lab']} at {v['at']}" for k, v in st["linked"].items()]
+    open(os.path.join(KIT, "todo.txt"), "w").write("\n".join(lines) + "\n")
+
+
+def explore_step():
+    import explore
+    t = explore.tiles(); m = explore.me()
+    c = [p for p in explore.frontier(t) if p != m]
+    if not c: return False
+    def score(p):
+        d = dist(p, m); unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
+        return -unk + 0.6 * abs(d - 10)
+    explore.step_to(min(c, key=score), set()); return True
+
+
+if __name__ == "__main__":
+    open(os.path.join(KIT, "play.pid"), "w").write(str(os.getpid()))
+    log("play loop on", maze.WORLD, "| todo list -> todo.txt")
+    while True:
+        l = look(); left = (l.get("clock") or {}).get("left_ms")
+        if left is not None and left < 60_000: log("under 1 minute left: stopping"); break
+        if DEADLINE and time.time() > DEADLINE: log("time slice over"); break
+        you = l.get("you") or {}; here = (you.get("x", 0), you.get("y", 0))
+        cands = [(worth(s, here), s) for s in l.get("known_spots", [])]
+        cands = sorted([c for c in cands if c[0] is not None], key=lambda c: c[0])
+        board()
+        if cands:
+            s = cands[0][1]; log(f"-> {s['id']} ({s.get('kind', '')}) at {s['x']},{s['y']}  [total {l.get('total')}]")
+            try: handle(s)
+            except Exception as ex: log("handle error", s.get("id"), ex); st["skip"][str(s["id"])] = time.time() + 120; save()
+        else:
+            if not explore_step(): log("nothing to do and nothing to explore"); time.sleep(5)
+    board(); log("final total", look().get("total"))
 ```
 
 ### `maze.py`
@@ -1144,7 +1315,7 @@ Both: task -> level, code, asks, files; verify {url} -> checks, gained, next lev
 Deploy loop:  task -> edit site/ files -> bash pages.sh push -> desk.py deploy t_deploy watch URL
 Service loop: task -> edit service.py (hot reload) -> desk.py service t_service watch "$(cat tunnel_url.txt)"
 """
-import sys, os, json, time
+import sys, os, json, time, re
 from common import BASE, http, ticket, KIT
 
 if len(sys.argv) < 4: sys.exit(__doc__)
@@ -1171,6 +1342,14 @@ def show_task(t):
             open(p, "w").write(v); print("  file ->", os.path.relpath(p, KIT))
     elif files:
         for n, v in files.items(): print(f"--- {n}\n{v[:1500]}")
+    # auto-apply the common Pages ask: a <meta ...> tag in <head> of index.html
+    if lab == "deploy":
+        idx = os.path.join(KIT, "site", "index.html")
+        for a in task.get("asks") or []:
+            for tag in re.findall(r"<meta [^>]+>", a):
+                if os.path.exists(idx) and tag not in open(idx).read():
+                    h = open(idx).read(); h = re.sub(r'<meta name="tds-maze"[^>]*>\n?', "", h)
+                    open(idx, "w").write(h.replace("</head>", tag + "\n</head>", 1)); print("  added to site/index.html:", tag)
     if t.get("best"): print("best:", t["best"])
     if t.get("last"): print("last:", json.dumps(t["last"])[:800])
     if t.get("ends_at"): print("lab ends in", round((t["ends_at"] - t.get("now", time.time() * 1000)) / 60000, 1), "min")
@@ -1224,7 +1403,9 @@ init)
   [ -f site/index.html ] || printf '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>ROE site</title></head><body><h1>ROE site</h1></body></html>\n' > site/index.html
   touch site/.nojekyll
   cd site; [ -d .git ] || { git init -q -b main; }
-  git add -A; git commit -qm "init" 2>/dev/null || true
+  git config user.name >/dev/null || git config user.name "$OWNER"
+  git config user.email >/dev/null || git config user.email "$(gh api user --jq '(.id|tostring)+"+"+.login')@users.noreply.github.com"
+  git add -A; git commit -qm "init" || true
   gh repo view "$OWNER/$R" >/dev/null 2>&1 || gh repo create "$OWNER/$R" --public -d "TDS ROE deployment desk site" >/dev/null
   git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$OWNER/$R.git"
   gh auth setup-git >/dev/null 2>&1 || true
@@ -1417,7 +1598,7 @@ if MODE == "test":
     sys.exit()
 if MODE == "finish": print(api("finish")); sys.exit()
 if MODE == "start": print(api("start")); time.sleep(2)
-after, pending, history, state = 0, {}, [], {}
+after, pending, history, state, sent = 0, {}, [], {}, {}
 log = open(f"stream_log_{time.strftime('%m%d_%H%M')}.jsonl", "a"); errs = 0
 while True:
     reload_rules(history, state)
@@ -1429,14 +1610,20 @@ while True:
     errs = 0
     for x in r.get("results", []):
         pending.pop(x["seq"], None)
-        if x.get("ok") is False: print("WRONG", json.dumps(x), flush=True)
+        if x.get("ok") is False:
+            print("WRONG", json.dumps(x), flush=True)
+            if not x.get("dup"):
+                body = next((b for q, b in history if q == x["seq"]), None)
+                open("stream_wrong.txt", "a").write(json.dumps({"seq": x["seq"], "msg": body, "ours": sent.get(x["seq"])}) + "\n")
     for m in r.get("messages", []):
         if m["seq"] <= after: continue
         after = m["seq"]; body = m["body"]; history.append((m["seq"], body))
         log.write(json.dumps(m) + "\n"); log.flush()
-        if "notice" in body: print("\n=== NOTICE (seq %s) ===\n%s\n" % (m["seq"], json.dumps(body)), flush=True)
+        if "notice" in body:
+            print("\n=== NOTICE (seq %s) ===\n%s\n" % (m["seq"], json.dumps(body)), flush=True)
+            open("stream_notices.txt", "a").write(f"seq {m['seq']} (from {body.get('effective_from')}): {body['notice']}\n")
         reply = run(body, m["seq"], state)
-        if m.get("deadline") is not None and reply is not None: pending[m["seq"]] = reply
+        if m.get("deadline") is not None and reply is not None: pending[m["seq"]] = reply; sent[m["seq"]] = reply
     s = r.get("score", {})
     print(f"after={after} earned={s.get('earned')} rel={s.get('multiplier')} ok={s.get('correct')} wrong={s.get('wrong')} missed={s.get('missed')}", flush=True)
     if r.get("finished"): print("FINISHED", s); break
@@ -1606,6 +1793,12 @@ while [ ! -e STOP_FC ]; do
     echo "$out" | grep -qi 'time_up\|time is up\|game over' && { echo "TIME UP - stopping"; break; }
     if echo "$out" | grep -q 'http_error\|net_error'; then fails=$((fails+1)); else fails=0; fi
   fi
+  if [ $((n % 4)) -eq 0 ] && [ -n "$MAZE_TOKEN" ]; then          # mastery check: report showed 728 marks of unpaid work
+    got=$(python3 -c "
+import maze;l=maze.look();print(sum(float(x.get('marks') or 0) for x in l.get('ledger',[]) if str(x.get('id','')).startswith('forecast')))" 2>/dev/null)
+    echo "$(date +%T) Food stall marks so far: $got (stop at ${FC_CAP:-16})"
+    python3 -c "import sys;sys.exit(0 if float('${got:-0}' or 0) >= float('${FC_CAP:-16}') else 1)" && { echo "MASTERY reached - stopping (spend the time on other kinds)"; break; }
+  fi
   [ $fails -ge 8 ] && { echo "8 failures in a row - stopping (ticket expired? re-link and restart)"; break; }
   sleep $((fails > 0 ? 3 : 0)).5
 done
@@ -1740,15 +1933,16 @@ for w in json.load(sys.stdin)['worlds']:
 ```bash
 #!/bin/bash
 # Stop background jobs by PID file (NEVER use pkill -f: it can match and kill your own shell).
-#   bash stop.sh fc | ws | serve | tunnel | all
+#   bash stop.sh fc | ws | serve | tunnel | play | all
 cd "$(dirname "$0")"
 k(){ [ -f "$1" ] && kill "$(cat "$1")" 2>/dev/null && echo "stopped $1"; rm -f "$1"; }
 case "${1:-all}" in
   fc) touch STOP_FC; k fc_forever.pid;;
   ws) k wslog.pid;;
+  play) k play.pid;;
   serve) k serve.pid;;
   tunnel) k cloudflared.pid; k tunnel.pid;;
-  all) touch STOP_FC; for f in fc_forever.pid wslog.pid serve.pid cloudflared.pid tunnel.pid; do k $f; done;;
+  all) touch STOP_FC; for f in play.pid fc_forever.pid wslog.pid serve.pid cloudflared.pid tunnel.pid; do k $f; done;;
 esac
 ```
 
@@ -1859,4 +2053,9 @@ obs/
 obs_answers.json
 obs_raw.json
 recon/
+play_state.json
+todo.txt
+play.pid
+stream_notices.txt
+stream_wrong.txt
 ```

@@ -9,7 +9,7 @@ Both: task -> level, code, asks, files; verify {url} -> checks, gained, next lev
 Deploy loop:  task -> edit site/ files -> bash pages.sh push -> desk.py deploy t_deploy watch URL
 Service loop: task -> edit service.py (hot reload) -> desk.py service t_service watch "$(cat tunnel_url.txt)"
 """
-import sys, os, json, time
+import sys, os, json, time, re
 from common import BASE, http, ticket, KIT
 
 if len(sys.argv) < 4: sys.exit(__doc__)
@@ -36,6 +36,14 @@ def show_task(t):
             open(p, "w").write(v); print("  file ->", os.path.relpath(p, KIT))
     elif files:
         for n, v in files.items(): print(f"--- {n}\n{v[:1500]}")
+    # auto-apply the common Pages ask: a <meta ...> tag in <head> of index.html
+    if lab == "deploy":
+        idx = os.path.join(KIT, "site", "index.html")
+        for a in task.get("asks") or []:
+            for tag in re.findall(r"<meta [^>]+>", a):
+                if os.path.exists(idx) and tag not in open(idx).read():
+                    h = open(idx).read(); h = re.sub(r'<meta name="tds-maze"[^>]*>\n?', "", h)
+                    open(idx, "w").write(h.replace("</head>", tag + "\n</head>", 1)); print("  added to site/index.html:", tag)
     if t.get("best"): print("best:", t["best"])
     if t.get("last"): print("last:", json.dumps(t["last"])[:800])
     if t.get("ends_at"): print("lab ends in", round((t["ends_at"] - t.get("now", time.time() * 1000)) / 60000, 1), "min")

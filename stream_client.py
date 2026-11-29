@@ -52,7 +52,7 @@ if MODE == "test":
     sys.exit()
 if MODE == "finish": print(api("finish")); sys.exit()
 if MODE == "start": print(api("start")); time.sleep(2)
-after, pending, history, state = 0, {}, [], {}
+after, pending, history, state, sent = 0, {}, [], {}, {}
 log = open(f"stream_log_{time.strftime('%m%d_%H%M')}.jsonl", "a"); errs = 0
 while True:
     reload_rules(history, state)
@@ -64,14 +64,20 @@ while True:
     errs = 0
     for x in r.get("results", []):
         pending.pop(x["seq"], None)
-        if x.get("ok") is False: print("WRONG", json.dumps(x), flush=True)
+        if x.get("ok") is False:
+            print("WRONG", json.dumps(x), flush=True)
+            if not x.get("dup"):
+                body = next((b for q, b in history if q == x["seq"]), None)
+                open("stream_wrong.txt", "a").write(json.dumps({"seq": x["seq"], "msg": body, "ours": sent.get(x["seq"])}) + "\n")
     for m in r.get("messages", []):
         if m["seq"] <= after: continue
         after = m["seq"]; body = m["body"]; history.append((m["seq"], body))
         log.write(json.dumps(m) + "\n"); log.flush()
-        if "notice" in body: print("\n=== NOTICE (seq %s) ===\n%s\n" % (m["seq"], json.dumps(body)), flush=True)
+        if "notice" in body:
+            print("\n=== NOTICE (seq %s) ===\n%s\n" % (m["seq"], json.dumps(body)), flush=True)
+            open("stream_notices.txt", "a").write(f"seq {m['seq']} (from {body.get('effective_from')}): {body['notice']}\n")
         reply = run(body, m["seq"], state)
-        if m.get("deadline") is not None and reply is not None: pending[m["seq"]] = reply
+        if m.get("deadline") is not None and reply is not None: pending[m["seq"]] = reply; sent[m["seq"]] = reply
     s = r.get("score", {})
     print(f"after={after} earned={s.get('earned')} rel={s.get('multiplier')} ok={s.get('correct')} wrong={s.get('wrong')} missed={s.get('missed')}", flush=True)
     if r.get("finished"): print("FINISHED", s); break

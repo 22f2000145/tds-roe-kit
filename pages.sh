@@ -13,7 +13,9 @@ init)
   [ -f site/index.html ] || printf '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>ROE site</title></head><body><h1>ROE site</h1></body></html>\n' > site/index.html
   touch site/.nojekyll
   cd site; [ -d .git ] || { git init -q -b main; }
-  git add -A; git commit -qm "init" 2>/dev/null || true
+  git config user.name >/dev/null || git config user.name "$OWNER"
+  git config user.email >/dev/null || git config user.email "$(gh api user --jq '(.id|tostring)+"+"+.login')@users.noreply.github.com"
+  git add -A; git commit -qm "init" || true
   gh repo view "$OWNER/$R" >/dev/null 2>&1 || gh repo create "$OWNER/$R" --public -d "TDS ROE deployment desk site" >/dev/null
   git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$OWNER/$R.git"
   gh auth setup-git >/dev/null 2>&1 || true
