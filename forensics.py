@@ -23,7 +23,7 @@ if len(sys.argv) > 2 and sys.argv[1] == "grep":
     for r in rows:
         if sys.argv[2].lower() in r["data"].lower(): print(r["ist"], r["data"][:600])
 elif len(sys.argv) > 2 and sys.argv[1] == "room":
-    reg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "regions_full.json")))
+    reg = [json.loads(r["data"]) for r in rows if '"regions"' in r["data"]]
     for o in walk(reg):
         if "name" in o and "w" in o and sys.argv[2].lower() in o["name"].lower(): print(o)
 else:

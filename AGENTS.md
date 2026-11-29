@@ -114,5 +114,24 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 - Forensics: the starting room is NOT counted in "how many rooms".
 - Kill by PID only. `while pgrep -f x` can match itself.
 
+## 7b. Lessons from practice-v4 (29 Nov, 4 → 110 marks in one run)
+- **Observatory (one-way room):** the first time you see the room "Observatory", STOP on the `obs-obs` spot ("Observatory console")
+  → `python3 maze.py link obs-obs` → the student opens the URL **with F12 open (Console + Network tabs)** and notes: the 30 readings
+  (highest), the pressure in hPa, the calibration number (console log), the hidden crew code (page source/DOM), and the trace value
+  (an HTTP **response header** in the Network tab). The door locks once you leave. The 5 `obs-*` debrief desks (2 tries each) are
+  in the Debrief Room next door. Then take the lift `⇧` back to the Atrium. Don't let explore.py walk through it.
+- **Forensics desks:** first `python3 maze.py raw '{"t":"begin","spot":"<id>"}'`, then read the questions with `maze.py ex`.
+  L1 = signs/rooms (recorder), L2 = `inspect` facts in named rooms (go there), L3 = announcements/CO₂/chai price (recorder). 12 marks went 3/3 each.
+- **API desk:** never `link` a second stream desk during the attempt (the old ticket stops scoring). stream_client now reloads the ticket file.
+  Notices also add tax categories ("Merch" → merch) and **loyalty points** (`points = total // 5000`); both are handled in rules.py now.
+  Read every NOTICE in stream.out at once; one missed rule cost about 8 marks.
+- **Mastery comes fast:** Food stall, Bug bounty and Incident each pay well for 3–5 levels, then about 10%. Stop fc_forever once a level pays under 0.1.
+- **Bug bounty:** write a Fraction reference and test every boundary (−1/=/+1). If a survivor's area is "limits", add an extreme-input test (max values).
+- **Incident desk:** free `services` + one `breakdown` usually show the cause straight away: a gateway success drop → failover, CDN p95 spike → purge,
+  inventory lag → restart, coupon retries → flag_off:coupons, search p95 → flag_off:search, one app version's checkout drop → rollback.
+  Campaign traffic is a decoy (more carts). Use `python3 inc.py show | bd DIM | pkg services`.
+- **Deployment desk** level 1 = a GitHub Pages index.html with `<meta name="tds-maze" content="<code>">` in `<head>`. Run `bash pages.sh init` BEFORE the exam.
+- `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
+
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).

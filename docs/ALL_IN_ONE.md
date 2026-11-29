@@ -122,8 +122,27 @@ If the tunnel dies, restart serve.py only (tunnel survives). If the tunnel itsel
 - Forensics: the starting room is NOT counted in "how many rooms".
 - Kill by PID only. `while pgrep -f x` can match itself.
 
+## 7b. Lessons from practice-v4 (29 Nov, 4 → 110 marks in one run)
+- **Observatory (one-way room):** the first time you see the room "Observatory", STOP on the `obs-obs` spot ("Observatory console")
+  → `python3 maze.py link obs-obs` → the student opens the URL **with F12 open (Console + Network tabs)** and notes: the 30 readings
+  (highest), the pressure in hPa, the calibration number (console log), the hidden crew code (page source/DOM), and the trace value
+  (an HTTP **response header** in the Network tab). The door locks once you leave. The 5 `obs-*` debrief desks (2 tries each) are
+  in the Debrief Room next door. Then take the lift `⇧` back to the Atrium. Don't let explore.py walk through it.
+- **Forensics desks:** first `python3 maze.py raw '{"t":"begin","spot":"<id>"}'`, then read the questions with `maze.py ex`.
+  L1 = signs/rooms (recorder), L2 = `inspect` facts in named rooms (go there), L3 = announcements/CO₂/chai price (recorder). 12 marks went 3/3 each.
+- **API desk:** never `link` a second stream desk during the attempt (the old ticket stops scoring). stream_client now reloads the ticket file.
+  Notices also add tax categories ("Merch" → merch) and **loyalty points** (`points = total // 5000`); both are handled in rules.py now.
+  Read every NOTICE in stream.out at once; one missed rule cost about 8 marks.
+- **Mastery comes fast:** Food stall, Bug bounty and Incident each pay well for 3–5 levels, then about 10%. Stop fc_forever once a level pays under 0.1.
+- **Bug bounty:** write a Fraction reference and test every boundary (−1/=/+1). If a survivor's area is "limits", add an extreme-input test (max values).
+- **Incident desk:** free `services` + one `breakdown` usually show the cause straight away: a gateway success drop → failover, CDN p95 spike → purge,
+  inventory lag → restart, coupon retries → flag_off:coupons, search p95 → flag_off:search, one app version's checkout drop → rollback.
+  Campaign traffic is a decoy (more carts). Use `python3 inc.py show | bd DIM | pkg services`.
+- **Deployment desk** level 1 = a GitHub Pages index.html with `<meta name="tds-maze" content="<code>">` in `<head>`. Run `bash pages.sh init` BEFORE the exam.
+- `maze.py kinds` now groups by task family, so you can see which kinds are still under their cap.
+
 ## 8. Files
-`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
+`common.py` HTTP/retries · `maze.py` maze client + quick solvers · `explore.py` map memory + frontier search · `lab.py` any lab · `desk.py` deploy/service desks · `inc.py` incident helper · `pages.sh` GitHub Pages · `serve.py` + `service.py` + `tunnel.sh` public API · `stream_client.py` + `rules.py` API desk · `fc_*.sh`, `fc_model.py` Food stall · `wslog.mjs` recorder · `forensics.py` · `doctor.sh` preflight · `stop.sh` · `tests/test_offline.py` · `samples/` practice data · `docs/DETAILS.md` deep reference · `docs/ALL_IN_ONE.md` = everything in ONE file (for chat-only AIs: paste it).
 
 
 ---
@@ -479,6 +498,16 @@ def solve(p):
     if "IPv4" in p and re.search(r"0x[0-9a-fA-F]{8}", p):              # rack label hex -> dotted IP
         h = int(re.search(r"0x([0-9a-fA-F]{8})", p).group(1), 16)
         return ".".join(str((h >> s) & 255) for s in (24, 16, 8, 0))
+    if "do not overlap" in p or ("both networks" in p and p.count("/") >= 2):   # CIDR overlap size
+        import ipaddress
+        a, b = [ipaddress.ip_network(n, strict=False) for n in re.findall(r"(\d+\.\d+\.\d+\.\d+/\d+)", p)[:2]]
+        return min(a.num_addresses, b.num_addresses) if a.overlaps(b) else 0
+    if "→" in p and "packet goes to" in p:                            # routing table, longest prefix match
+        import ipaddress
+        ip = ipaddress.ip_address(re.search(r"packet goes to (\d+\.\d+\.\d+\.\d+)", p).group(1))
+        rt = [(ipaddress.ip_network(n, strict=False), i) for n, i in re.findall(r"(\d+\.\d+\.\d+\.\d+/\d+)\s*→\s*(\S+)", p)]
+        m = [(n.prefixlen, i) for n, i in rt if ip in n]
+        return max(m)[1] if m else None
     if re.search(r"allows? \d+\.\d+\.\d+\.\d+/\d+", p):                 # firewall CIDR count
         import ipaddress
         net = ipaddress.ip_network(re.search(r"(\d+\.\d+\.\d+\.\d+/\d+)", p).group(1), strict=False)
@@ -617,7 +646,7 @@ def ext(spot, ans=None):
 def kinds():
     l = look(); agg = {}
     for x in l.get("ledger", []):
-        k = x.get("kind") or x.get("id"); a = agg.setdefault(k, [0, 0, 0])
+        k = re.sub(r"-\d+$", "", str(x.get("id") or x.get("kind"))); a = agg.setdefault(k, [0, 0, 0])
         a[0] += x.get("marks") or 0; a[1] = max(a[1], x.get("max") or 0); a[2] += 1
     print("kind                 marks   cap   entries")
     for k, (m, c, n) in sorted(agg.items(), key=lambda kv: kv[1][0] - kv[1][1]):
@@ -659,6 +688,34 @@ if __name__ == "__main__":
     elif c == "use": print(act({"t": "use", "perk": a[0], **({"spot": a[1]} if len(a) > 1 else {})}))
     elif c == "raw": dump(act(json.loads(a[0])))
     else: print(__doc__)
+```
+
+### `inc.py`
+
+```python
+#!/usr/bin/env python3
+"""Incident desk helper: python3 inc.py show | bd DIM [FROM_HOUR] | pkg NAME [OPTION]  (full output, no truncation)"""
+import sys, json
+from common import BASE, http, ticket
+t = ticket("t_incident"); a = sys.argv[1:]
+def api(x, b=None): return http(f"{BASE}/maze/api/lab/incident/{x}", b or {}, bearer=t)
+if a[0] == "show":
+    d = api("task"); T = d["task"]; json.dump(d, open("task_incident.json", "w"))
+    print("LEVEL", d.get("level"), T.get("title"), "| max actions", T.get("max_interventions"), "| checks", d.get("checks"))
+    print(T.get("story"))
+    for e in T["timeline"]: print("  TL", e["time"], e["event"])
+    keys = [k for k in T["dashboard"][0] if k != "hour"]; print("  hour  " + " ".join(f"{k[:10]:>10}" for k in keys))
+    for r in T["dashboard"][-10:]: print("  " + r["hour"][:5] + " " + " ".join(f"{str(r[k]):>10}" for k in keys))
+    print("CAUSES", [c["id"] for c in T["causes"]])
+    print("ACTIONS", [(i["id"], i["cost"]) for i in T["interventions"]])
+    print("PACKAGES", [(p["id"], p.get("options")) for p in T["packages"]])
+elif a[0] == "bd":
+    d = api("investigate", {"package": "breakdown", "option": a[1]}); print("cost", d.get("cost"), d.get("message") or "")
+    rows = d.get("result", {}).get("rows", []); fr = a[2] if len(a) > 2 else "10:00"
+    for r in rows:
+        if r["hour"] >= fr: print(" ".join(f"{k}={v}" for k, v in r.items()))
+elif a[0] == "pkg":
+    d = api("investigate", {"package": a[1], **({"option": a[2]} if len(a) > 2 else {})}); print(json.dumps(d, indent=1)[:12000])
 ```
 
 ### `explore.py`
@@ -722,7 +779,12 @@ def sweep(n=6):
     for _ in range(n):
         m = me(); c = [p for p in frontier(tiles()) if p not in bad and p != m]
         if not c: print("map fully explored"); break
-        best = min(c, key=lambda p: abs(p[0] - m[0]) + abs(p[1] - m[1]))
+        t = tiles()
+        def score(p):                    # prefer edges facing lots of unknown space, 6-25 steps away
+            d = abs(p[0] - m[0]) + abs(p[1] - m[1])
+            unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
+            return -unk + 0.6 * abs(d - 12)
+        best = min(c, key=score)
         step_to(best, bad)
     report(before)
 
@@ -1082,8 +1144,11 @@ from common import BASE, http, ticket
 if len(sys.argv) < 3: sys.exit(__doc__)
 LAB = os.environ.get("STREAM_LAB", "stream")          # same client works if the API service desk uses another lab name
 B = f"{BASE}/maze/api/lab/{LAB}/"
-TICKET, MODE = ticket(sys.argv[1]), sys.argv[2]
+TARG, MODE = sys.argv[1], sys.argv[2]; TICKET = ticket(TARG)
 def api(action, body=None):
+    global TICKET
+    t = ticket(TARG)                                   # `maze.py link` on another desk of the same lab issues a NEW ticket
+    if t != TICKET: TICKET = t; print("[using newer ticket from file]", flush=True)   # and the old one stops scoring
     r = http(B + action, body or {}, bearer=TICKET, tries=3, timeout=10)
     if r.get("http_error") == 401: print("!! ticket rejected (401): stand on the desk and `python3 maze.py link SPOT` again", flush=True)
     return r
@@ -1163,8 +1228,10 @@ def _notice(m, st):
         st.setdefault("coupons", {})[code] = int(pct)
     for cur, r in re.findall(r"1 ([A-Z]{3}) cent = ([\d.]+) paise", n):
         st.setdefault("rates", {})[cur] = Fraction(r)
-    m2 = re.search(r"(\w+) lines get (\d+)% tax", n)
-    if m2: st.setdefault("tax", {})[m2.group(1)] = int(m2.group(2))
+    m2 = re.search(r"(\w+) lines get (\d+(?:\.\d+)?)% tax", n)
+    m3 = re.search(r'"points".*?÷ *(\d+)', n)
+    if m3: st["points"] = (int(m3.group(1)), m.get("effective_from", 0))
+    if m2: st.setdefault("tax", {})[m2.group(1).lower()] = Fraction(m2.group(2))
 def _normalise(m):
     if m.get("v") == 2 and isinstance(m.get("order"), dict):      # v2 format
         o = m["order"]
@@ -1172,6 +1239,7 @@ def _normalise(m):
              "items": [{"unit_price": l.get("price_cents"), "qty": l.get("count"), "category": l.get("category")} for l in o.get("lines", [])]}
     return m
 def handle(m, seq, st):
+    st["_seq"] = seq
     m = _normalise(m)
     if "id" not in m:
         if "notice" in m: _notice(m, st)
@@ -1202,13 +1270,16 @@ def _compute(m, st):
     if any(q is None or p is None or q < 1 or p < 0 for p, q, _ in lines):
         return {"id": m["id"], "error": "INVALID"}                   # do not store
     tax = st.get("tax") or {"merch": 18}
-    total = sum((Fraction(p * q) * Fraction(100 + tax.get(c, 0), 100) for p, q, c in lines), Fraction(0))
+    total = sum((Fraction(p * q) * (100 + Fraction(tax.get((c or "").lower(), 0))) / 100 for p, q, c in lines), Fraction(0))
     coupons = st.get("coupons") or DEFAULT_COUPONS
     total = total * (100 - coupons.get(m.get("coupon"), 0)) / 100
     if m.get("currency"): total *= st.get("rates", {}).get(m["currency"], Fraction(1))
     tot = rhu(total)
     orders[m["id"]] = {"total": tot, "refunded": 0}
-    return {"id": m["id"], "total": tot}
+    out = {"id": m["id"], "total": tot}
+    pts = st.get("points")
+    if pts and (st.get("_seq") is None or st["_seq"] >= pts[1]): out["points"] = tot // pts[0]
+    return out
 ```
 
 ### `fc_model.py`
@@ -1369,7 +1440,7 @@ if len(sys.argv) > 2 and sys.argv[1] == "grep":
     for r in rows:
         if sys.argv[2].lower() in r["data"].lower(): print(r["ist"], r["data"][:600])
 elif len(sys.argv) > 2 and sys.argv[1] == "room":
-    reg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "regions_full.json")))
+    reg = [json.loads(r["data"]) for r in rows if '"regions"' in r["data"]]
     for o in walk(reg):
         if "name" in o and "w" in o and sys.argv[2].lower() in o["name"].lower(): print(o)
 else:

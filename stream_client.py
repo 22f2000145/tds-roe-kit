@@ -11,8 +11,11 @@ from common import BASE, http, ticket
 if len(sys.argv) < 3: sys.exit(__doc__)
 LAB = os.environ.get("STREAM_LAB", "stream")          # same client works if the API service desk uses another lab name
 B = f"{BASE}/maze/api/lab/{LAB}/"
-TICKET, MODE = ticket(sys.argv[1]), sys.argv[2]
+TARG, MODE = sys.argv[1], sys.argv[2]; TICKET = ticket(TARG)
 def api(action, body=None):
+    global TICKET
+    t = ticket(TARG)                                   # `maze.py link` on another desk of the same lab issues a NEW ticket
+    if t != TICKET: TICKET = t; print("[using newer ticket from file]", flush=True)   # and the old one stops scoring
     r = http(B + action, body or {}, bearer=TICKET, tries=3, timeout=10)
     if r.get("http_error") == 401: print("!! ticket rejected (401): stand on the desk and `python3 maze.py link SPOT` again", flush=True)
     return r

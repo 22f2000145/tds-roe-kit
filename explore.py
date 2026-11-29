@@ -56,7 +56,12 @@ def sweep(n=6):
     for _ in range(n):
         m = me(); c = [p for p in frontier(tiles()) if p not in bad and p != m]
         if not c: print("map fully explored"); break
-        best = min(c, key=lambda p: abs(p[0] - m[0]) + abs(p[1] - m[1]))
+        t = tiles()
+        def score(p):                    # prefer edges facing lots of unknown space, 6-25 steps away
+            d = abs(p[0] - m[0]) + abs(p[1] - m[1])
+            unk = sum((p[0] + dx, p[1] + dy) not in t for dx in range(-4, 5) for dy in range(-4, 5))
+            return -unk + 0.6 * abs(d - 12)
+        best = min(c, key=score)
         step_to(best, bad)
     report(before)
 

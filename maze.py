@@ -101,6 +101,16 @@ def solve(p):
     if "IPv4" in p and re.search(r"0x[0-9a-fA-F]{8}", p):              # rack label hex -> dotted IP
         h = int(re.search(r"0x([0-9a-fA-F]{8})", p).group(1), 16)
         return ".".join(str((h >> s) & 255) for s in (24, 16, 8, 0))
+    if "do not overlap" in p or ("both networks" in p and p.count("/") >= 2):   # CIDR overlap size
+        import ipaddress
+        a, b = [ipaddress.ip_network(n, strict=False) for n in re.findall(r"(\d+\.\d+\.\d+\.\d+/\d+)", p)[:2]]
+        return min(a.num_addresses, b.num_addresses) if a.overlaps(b) else 0
+    if "→" in p and "packet goes to" in p:                            # routing table, longest prefix match
+        import ipaddress
+        ip = ipaddress.ip_address(re.search(r"packet goes to (\d+\.\d+\.\d+\.\d+)", p).group(1))
+        rt = [(ipaddress.ip_network(n, strict=False), i) for n, i in re.findall(r"(\d+\.\d+\.\d+\.\d+/\d+)\s*→\s*(\S+)", p)]
+        m = [(n.prefixlen, i) for n, i in rt if ip in n]
+        return max(m)[1] if m else None
     if re.search(r"allows? \d+\.\d+\.\d+\.\d+/\d+", p):                 # firewall CIDR count
         import ipaddress
         net = ipaddress.ip_network(re.search(r"(\d+\.\d+\.\d+\.\d+/\d+)", p).group(1), strict=False)
@@ -239,7 +249,7 @@ def ext(spot, ans=None):
 def kinds():
     l = look(); agg = {}
     for x in l.get("ledger", []):
-        k = x.get("kind") or x.get("id"); a = agg.setdefault(k, [0, 0, 0])
+        k = re.sub(r"-\d+$", "", str(x.get("id") or x.get("kind"))); a = agg.setdefault(k, [0, 0, 0])
         a[0] += x.get("marks") or 0; a[1] = max(a[1], x.get("max") or 0); a[2] += 1
     print("kind                 marks   cap   entries")
     for k, (m, c, n) in sorted(agg.items(), key=lambda kv: kv[1][0] - kv[1][1]):
