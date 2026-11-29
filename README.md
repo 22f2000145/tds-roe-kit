@@ -13,6 +13,8 @@
 > **Sign Language** (fingerspell I LOVE AI in ASL on webcam), **Celebrity Selfie** (5 s video of you + a given Bollywood actor, any tools,
 > peer-voted), **Funny Singing** ("I love AI", up to 20 s audio, peer-voted). Each: Open → play → back on the exam page **Get my result → Check → Save**.
 > Agent runs the maze; the STUDENT does these 4 in other tabs during the maze (tell them at minute 1). Agent may help with tools (e.g. the selfie edit).
+> **Air Guitar helper:** `fun/air_guitar_autoplay.js` (paste in the Air Guitar tab console BEFORE Play, choose Keyboard mode;
+> it rebuilds the seeded chart and presses D/F/J/K on time; tune `OFFSET_MS` from "ms early/late"; keep the tab in front).
 
 ### A0. Acquire the skill FIRST (before any other action)
 1. **Claude Code:** invoke the skill **`tds-roe`**. If it isn't listed, run `cd ~/roe && bash install_skill.sh`, then invoke it.

@@ -15,6 +15,8 @@ The kit lives in `~/roe` (GitHub: 22f2000145/tds-roe-kit). This skill is the FIR
 > **Sign Language** (fingerspell I LOVE AI in ASL on webcam), **Celebrity Selfie** (5 s video of you + a given Bollywood actor, any tools,
 > peer-voted), **Funny Singing** ("I love AI", up to 20 s audio, peer-voted). Each: Open → play → back on the exam page **Get my result → Check → Save**.
 > Agent runs the maze; the STUDENT does these 4 in other tabs during the maze (tell them at minute 1). Agent may help with tools (e.g. the selfie edit).
+> **Air Guitar helper:** `fun/air_guitar_autoplay.js` (paste in the Air Guitar tab console BEFORE Play, choose Keyboard mode;
+> it rebuilds the seeded chart and presses D/F/J/K on time; tune `OFFSET_MS` from "ms early/late"; keep the tab in front).
 1. `cd ~/roe && git pull -q && bash doctor.sh`
 2. Student pastes the token (maze tab console: `copy(sessionStorage.getItem("maze-session"))`). Write `env.sh`
    (`export MAZE_TOKEN='...' MAZE_WORLD='roe-2026-11'`), then `. ./env.sh`.
